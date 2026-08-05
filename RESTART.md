@@ -1,124 +1,169 @@
-# Restart notes — 2026-08-05
+# Restart notes
 
-Where to pick up. Written at the point of stopping, not reconstructed later.
+Last updated at the end of the second session. Written at the point of
+stopping, not reconstructed later.
 
-## State of the machine
+## Headline: the splice approach works
 
-- **Desktop `192.168.1.225`** — headless NixOS, RTX 3060 12 GB, ollama 0.32.5
-  on CUDA, serving on the LAN. SSH by key as `clvrndsz` or `root`.
-- **`OLLAMA_CONTEXT_LENGTH = 16384`** is applied and confirmed in effect
-  (`ollama ps` shows `CONTEXT 16384`). This was the single biggest fix of the
-  day and every result collected before it is void.
-- Models pulled: `qwen3:8b` (7.5 GB at 16k, 100% GPU), `gemma4:12b`,
-  `qwen3-coder:30b` (19 GB, splits 42/58 CPU/GPU — too slow for the fast loop).
-- **No benchmark is running.** All kata `answers` tags verified present and
-  correct against `bench/tasks.toml`. Working trees clean.
+`fill_fn` produced correct, compiling Rust from `qwen3:8b` — the same model
+that landed **zero** edits in 54 attempts the session before.
 
-## The one thing to do first
+Captured verbatim in `filltest-partial-result.rs` (scratch dir), from the
+harder of two test functions:
 
-**Test `replace_lines`.** Everything else is downstream of whether it works.
-
-```sh
-cp ~/Documents/Projects/rust-skills/pi-extensions/rust-agent.ts \
-   ~/.pi/agent/extensions/rust-agent.ts
-cd /tmp && mkdir -p linetest/src && cd linetest
-# Cargo.toml with name = "linetest", then:
-cat > src/lib.rs <<'EOF'
-pub fn double(x: i32) -> i32 {
-    todo!()
+```rust
+if s.len() % 2 != 0 { return None; }
+let mut result = Vec::new();
+for i in (0..s.len()).step_by(2) {
+    let c1 = s.as_bytes()[i];
+    let c2 = s.as_bytes()[i + 1];
+    if let Some(high) = hex_val(c1) {
+        if let Some(low) = hex_val(c2) { result.push((high << 4) | low); }
+        else { return None; }
+    } else { return None; }
 }
-EOF
-export PATH="$HOME/Documents/Projects/rust-gate/target/debug:$PATH"
-npx --yes @mariozechner/pi-coding-agent --provider desktop --model qwen3:8b \
-  --no-session -p "Implement the todo!() in src/lib.rs to return x*2. Use rust_read then replace_lines."
-cat src/lib.rs && cargo check
+Some(result)
 ```
 
-The rewritten `rust-agent.ts` is **written but never executed even once.** Do
-not trust it until this passes.
+Correct odd-length rejection, correct nibble packing, correct error
+propagation. `cargo check` clean. File structure intact.
 
-**If it fails:** the answer is that these models cannot do agentic editing at
-this size regardless of tool design. Recommendation becomes single-shot
-generation locally, agentic loop on a hosted model. Report that rather than
-building a third round of tooling.
+**Why it works:** the model never edits. It writes a function body;
+`fill_fn` locates the function by name and splices it in. Nothing to
+reproduce, no line numbers to track, no state carried between calls.
 
-## What is actually known to work
+**Not yet done:** a full green `cargo test` run. The last attempt was killed
+partway (deliberately, to establish a clean environment) after implementing one
+of two functions. **First job next session: let one clean run finish.**
 
-- **`rust-gate`** — verified, self-hosting, swept 23 kata crates. Diagnostic
-  compaction, baselines vs scope, process-group timeouts, hung-test naming.
-- **`kata-bench` guards** — control calibration, `answers`-tag blinding,
-  INVALID-not-unsolved scoring, vacuous-capstone guard. These caught my own
-  errors repeatedly; they are the part that earned its keep.
-- **memory extension** for pi — verified writing and indexing.
-- **`TestBackend` TUI snapshot** — proven in a scratch crate: renders a ratatui
-  UI to inspectable text with no TTY. Not yet built into a tool.
-- **Desktop setup** — documented in `~/Documents/Projects/rust-skills/INFERENCE-BOX.md`,
-  including the channels-profile repair (`nix-channel --update` had never
-  worked on that box since install).
+## Environment discipline — this cost hours twice
 
-## What is known broken or unbuilt
+Both episodes that looked like "the model is slow" were contention, not model
+behaviour. Symptoms: process alive, **0% CPU**, flat RSS, no TCP connection to
+port 11434, zero `POST /v1/chat` in ollama's log.
 
-1. **`kata-bench` edit metric counts attempts, not successes.** Parses
-   `tool_execution_start`. This produced a false "0 → 54 edits" result that was
-   really 54 failures. Fix in `parse_transcript`: count from
-   `tool_execution_end`, split `edits_attempted` / `edits_succeeded`, record
-   failure kinds.
-2. **Results are buffered.** `main` only writes JSON at the very end, so a
-   running benchmark cannot be inspected. Append per cell, print unbuffered.
+Causes:
+- **Concurrent `npx --yes`** invocations wedge each other on the npm cache.
+- **`OLLAMA_NUM_PARALLEL=1`** — ollama serialises, so nothing else may touch
+  the desktop during a run.
+
+**Rule: exactly one pi or benchmark process at a time.** Verify clean before
+trusting any result:
+
+```sh
+pgrep -af "pi-coding-agent|npm exec|kata-bench" | grep -v "pgrep\|bash -c"
+ssh clvrndsz@192.168.1.225 'systemctl is-active ollama; ollama ps'
+curl -s -o /dev/null -w "%{http_code}\n" http://192.168.1.225:11434/v1/models
+```
+
+Also: `pgrep -f "pi-coding-agent" | head -1` matches your own watcher shell.
+That produced a wrong "it isn't running at all" call. Filter `bash -c`.
+
+## Machine state at shutdown
+
+- No pi / npx / kata-bench processes running. Verified.
+- All seven kata `answers` tags present and matching `bench/tasks.toml`;
+  every working tree clean.
+- Desktop `192.168.1.225`: headless, ollama active, `CONTEXT 16384` applied.
+- `qwen3:8b` 7.5 GB at 16k, 100% GPU. `gemma4:12b` 8.1 GB, 100% GPU.
+  `qwen3-coder:30b` splits 42/58 CPU/GPU — keep it out of the fast loop.
+- RAM upgrade abandoned (board would not POST). Assume 15 GB permanently.
+
+## The toolset, and what was deleted
+
+Shipped, all **stateless** — nothing requires the model to remember anything
+between calls:
+
+| tool | file | purpose |
+|---|---|---|
+| `list_todos` | rust-fill.ts | work queue: unimplemented fns with signature + docs |
+| `fill_fn` | rust-fill.ts | replace a named function's body, auto cargo check |
+| `rust_write` | rust-agent.ts | whole-file write, auto cargo check |
+| `rust_read` | rust-agent.ts | read with line numbers, for orientation |
+| `rust_gate` | rust-agent.ts | fast/full verification |
+
+Two editing primitives were built and **deleted**, both for the same underlying
+reason — they required a capability the model lacks:
+
+1. **`rust_patch`** — required `find` to match byte-exactly. Identical flaw to
+   pi's built-in `edit`, which is what models were already failing on.
+2. **`replace_lines`** — addressed lines by number, which fixed the recall
+   problem but introduced a worse one. Line numbers shift after every edit.
+   `qwen3:8b` called it **72 times without re-reading**, splicing against stale
+   numbering until the crate's test module appeared **three times**. Both
+   functions were correctly implemented inside a file that no longer compiled.
+
+**The lesson, twice learned: for small models, fewer stateless tools beat more
+flexible ones.** Shipping `fill_fn` and `replace_lines` together let the model
+pick the dangerous one — it chose `replace_lines` 72 times against `fill_fn`'s
+12.
+
+`fill_fn`'s brace matcher passes 8 hand-written edge cases (braces in strings,
+`'}'` char literals, **lifetimes** — `'a` looks like an unterminated char
+literal — nested block comments, raw strings with hashes, escaped quotes).
+Test lives in the scratch dir as `/tmp/bs.js`; worth promoting into the repo.
+
+## Known defects, unfixed
+
+In `rust-gate/src/bin/kata-bench.rs`:
+
+1. **Edit metric counts attempts, not successes.** Parses
+   `tool_execution_start`. This produced a false "0 → 54 edits" report that was
+   really 54 failures. Fix: count from `tool_execution_end`, split
+   `edits_attempted` / `edits_succeeded`, record failure kinds.
+2. **Results buffer until the run ends.** Cannot inspect a run in progress.
+   Append per cell, print unbuffered.
 3. **Reset/restore is not crash-safe.** Killing mid-cell orphans the deleted
-   `answers` tag — happened three times (`strsim-rs`, `semver` ×2), each needing
-   manual SHA recovery. Add `kata-bench --repair` restoring all tags from
-   `tasks.toml`, and run it automatically at startup.
-4. **`outline` tool not built.** Signatures without bodies. The highest-value
-   remaining tool for anything project-sized: twelve files at ~20 tokens each
-   instead of ~2,000.
-5. **`cargo_add` and `tui_snapshot` not built.** Both sketched, neither started.
+   `answers` tag — happened three times (`strsim-rs`, `semver` ×2), each
+   requiring manual SHA recovery. Add `kata-bench --repair` restoring all tags
+   from `tasks.toml`; run it automatically at startup.
+4. **No wedge detection.** A contention-hung cell burns its whole timeout doing
+   nothing. Detect zero-progress (no transcript growth, no ollama request) and
+   fail the cell early.
 
-## Chronology of diagnoses — so the same ground is not re-walked
+## Next steps, in order
 
-Three root causes, each superseding the last:
-
-1. "Edit schema too complex" — from one transcript where `qwen3:8b` sent
-   `{file, content}` instead of `{path, edits[]}`. Built `rust_patch` around
-   it. **Wrong.**
-2. "Context starved" — ollama defaulted to 4k while `qwen3:8b` supports 40960.
-   **Real and fixed**, but not sufficient. At 4k, models made *zero* edit
-   attempts; `gemma4:12b` thrashed 54 turns without one.
-3. "No way to address a location" — pi's `read` gives no line numbers and its
-   `edit` requires byte-exact reproduction of existing text. At 16k the models
-   attempt edits and fail: 54 attempts on `hex`, all
-   `Could not find the exact text`. **This is the current hypothesis** and what
-   `replace_lines` tests.
-
-`rust_patch` was deleted because it carried the identical exact-match flaw as
-the tool it was meant to replace.
-
-## Restart sequence
-
-1. Test `replace_lines` (above). Everything hinges on it.
-2. Fix the three `kata-bench` defects — metric, streaming, `--repair`.
-3. Verify metric against a hand count: re-parse
-   `bench/results/1785913867-qwen3-8b-hex.jsonl`; expect `edits_attempted` 54,
-   `edits_succeeded` 0.
-4. `kata-bench --dry` must still show `strsim-rs` solved 108/108 and `hex`
-   unsolved 6/14 before trusting anything.
-5. Run the 2×2: `hex,glob,semver` × `qwen3:8b,gemma4:12b` × baseline/tooled,
-   all at 16k.
-6. Only if a construction cell actually solves: Track B (refactor), then
+1. **Finish one clean `fill_fn` run** to a green `cargo test`. Nothing else
+   running. This is the claim that is nearly proven but not yet closed.
+2. Fix the four `kata-bench` defects above.
+3. Re-verify calibration: `kata-bench --dry` must show `strsim-rs` solved
+   108/108 and `hex` unsolved 6/14.
+4. Rewrite the bench prompts around the new primitives — `list_todos` then
+   `fill_fn`, rather than the agentic framing that failed.
+5. Run the 2×2: `hex,glob,semver` × `qwen3:8b,gemma4:12b` × baseline/tooled.
+6. Only after a construction cell actually solves: Track B (refactor), then
    `typespeed`, then `tuneshell`.
+
+## Design direction not yet built
+
+From the research on making local models useful (see the conversation):
+
+- **`outline`** — signatures without bodies. Twelve files at ~20 tokens each
+  instead of ~2,000. The direct answer to a 16k ceiling that cannot be raised.
+  Highest-value remaining tool.
+- **Exact symbol index beats vector search for Rust.** rustdoc JSON into SQLite
+  FTS gives exact signatures for the version actually depended on. Semantic
+  search belongs over prose (docs, `PATTERNS.md`, past repair transcripts), not
+  over type signatures — "semantically similar" is how hallucinated APIs happen.
+- **Repair memory** — record every gate failure → fix pair. Compounds over
+  time, and is exactly the SFT corpus for the repair-worker fine-tune.
+- **`tui_snapshot`** — ratatui `TestBackend` renders a UI to inspectable text
+  with no TTY. Proven in a scratch crate. Lets a model see its own interface.
+- **`sccache` and `cargo nextest`** — the gate is the inner loop of everything,
+  so its latency is the system's latency.
 
 ## Repos
 
 - `~/Documents/Projects/rust-gate` — gate, `kata-score`, `kata-bench`, `bench/`
-  (tasks, prompts, capstone specs + hidden acceptance tests). Committed.
-- `~/Documents/Projects/rust-skills` — four skills, `pi-extensions/`,
-  `INFERENCE-BOX.md`. Committed except tonight's `rust-agent.ts` rewrite.
+  (tasks, prompts, capstone specs + hidden acceptance tests).
+- `~/Documents/Projects/rust-skills` — four skills, `pi-extensions/`
+  (memory.ts, rust-agent.ts, rust-fill.ts), `INFERENCE-BOX.md`.
 - Plan file: `~/.claude/plans/temporal-seeking-seahorse.md`
 
 ## Honest summary
 
-The measurement infrastructure is sound and repeatedly caught my mistakes. The
-agent tooling built on top of it is, so far, one deleted dead end and one
-untested rewrite. The largest real improvement all day was a one-line config
-change that should have been found in the first hour — `ollama ps` prints the
-context length in its default output.
+The measurement infrastructure is sound and has repeatedly caught its author's
+mistakes. The agent tooling took three attempts: two deleted dead ends and one
+that works. The largest single improvement across both sessions was a one-line
+config change (`OLLAMA_CONTEXT_LENGTH`) that should have been found in the
+first hour — `ollama ps` prints the context length in its default output.

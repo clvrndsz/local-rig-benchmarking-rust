@@ -1,0 +1,49 @@
+# rust-gate.toml — drop this beside a crate; discovered by walking up from cwd.
+# Every field shown here is optional and set to its default unless noted.
+
+[gate]
+# Manifest to gate, relative to this file. Use it when the kata or crate you
+# care about is a workspace member rather than the root.
+# manifest_path = "crates/emath/Cargo.toml"
+
+timeout_secs = 300
+# Tests get their own limit because they are what deadlocks.
+test_timeout_secs = 120
+
+# features = ["bundled"]
+# all_features = false
+# no_default_features = false
+# workspace = false
+
+# Positional filter passed through to the test binary.
+# test_filter = "layout::"
+test_args = []
+
+# Replaces the default `-Dwarnings`. Prefer a curated list over blanket
+# pedantic: clippy::pedantic is deliberately opinionated and will generate
+# churn a repair loop then wastes attempts on.
+# clippy_args = ["-Dwarnings", "-Aclippy::needless_range_loop"]
+
+offline = false
+locked = false
+
+# Only report diagnostics whose primary span is under one of these prefixes.
+# This hides upstream noise in a crate you did not write. Note that a
+# scope-filtered failure still fails: hiding a failure does not excuse it.
+# To excuse pre-existing failures, use --baseline instead.
+scope = ["src/"]
+
+# Extra environment for every cargo invocation.
+# env = { RUSTUP_TOOLCHAIN = "stable" }
+
+[policy]
+# Crates the model may depend on. Empty (the default) disables the check.
+# dev-dependencies are exempt — they never ship.
+allowed_dependencies = []
+
+# Markers of an unfinished implementation. String and char literals are blanked
+# before matching, so `"todo!"` appearing as data is not a violation.
+forbid_patterns = ["todo!", "unimplemented!", "#[ignore]"]
+
+forbid_unsafe = false
+scan_paths = ["src"]

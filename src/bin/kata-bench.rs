@@ -54,6 +54,18 @@ struct Cli {
     /// Set up and score without invoking a model. Verifies the harness.
     #[arg(long)]
     dry: bool,
+
+    /// Which tooling arm to run.
+    ///
+    /// `baseline` passes --no-extensions to pi, so the model gets only pi's
+    /// built-in tools. `tooled` loads ~/.pi/agent/extensions, which supplies
+    /// rust_patch / rust_write / rust_gate — flat-schema editing with
+    /// automatic cargo check on every write.
+    ///
+    /// Recorded per cell. Comparing the two arms is the only honest way to
+    /// claim the tooling helps, rather than asserting it.
+    #[arg(long, default_value = "tooled")]
+    arm: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -80,6 +92,7 @@ struct Cell {
     model: String,
     task: String,
     track: String,
+    arm: String,
 
     // Outcome
     solved: bool,
@@ -213,6 +226,7 @@ fn run_cell(cli: &Cli, root: &Path, model: &str, task: &Task, stamp: u64) -> Res
         model: model.to_string(),
         task: task.name.clone(),
         track: task.track.clone(),
+        arm: cli.arm.clone(),
         valid: true,
         ..Default::default()
     };
@@ -346,6 +360,7 @@ fn run_pi(
         .arg(timeout_secs.to_string())
         .args(["npx", "--yes", "@mariozechner/pi-coding-agent"])
         .args(["--provider", &cli.provider, "--model", model])
+        .args(if cli.arm == "baseline" { vec!["--no-extensions"] } else { vec![] })
         .args(["--mode", "json", "--no-session", "-p"])
         .arg(prompt)
         .current_dir(dir)

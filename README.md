@@ -1,3 +1,5 @@
+> **New here?** Read [PROJECT.md](PROJECT.md) for what this is and how it fits together.
+
 # rust-gate
 
 A verification gate for generated Rust. Runs the cargo toolchain against a

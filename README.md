@@ -84,6 +84,7 @@ manifest_path = "embassy-sync/Cargo.toml"
 timeout_secs = 300
 test_timeout_secs = 120
 features = ["bundled"]
+target_args = ["--lib", "--tests"]   # default is --all-targets
 test_filter = "layout::"
 test_args = ["--no-fail-fast"]
 scope = ["src/"]              # only report diagnostics under these prefixes
@@ -99,6 +100,31 @@ scan_paths = ["src"]
 The placeholder scan blanks out string and char literals before matching, so
 `"todo!"` appearing as data is not a violation. It is line-scoped, so a literal
 spanning multiple lines is not tracked — acceptable for a lint-grade check.
+
+`target_args` matters more than it looks: the default `--all-targets` drags in
+benches, and a bench carrying `#![feature(test)]` fails the gate on stable even
+when the library under test is perfect.
+
+## kata-score
+
+Sweeps a rust-katas checkout and tabulates the baseline any model has to beat.
+
+```sh
+kata-score ~/Documents/Projects/rust-katas          # table
+kata-score --json                                    # machine-readable
+kata-score --filter itertools                        # one stage
+```
+
+```
+ stage         compiles        tests   todo!   clippy     time
+-------------------------------------------------------------
+ itertools     yes           633/655       5    dirty    13.3s
+*strsim-rs     yes           108/108       0    clean     1.3s
+```
+
+A stage counts as solved only when it builds, every test passes, *and* no
+gutted function remains — tests alone are not enough, since a stage can be green
+while a `todo!()` sits on an untested path.
 
 ## Status
 

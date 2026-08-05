@@ -160,15 +160,15 @@ fn score_stage(cli: &Cli, dir: &Path, stage: String) -> StageScore {
 
     let placeholders = find("policy")
         .and_then(|g| {
-            g["detail"]["violations"].as_array().map(|vs| {
-                vs.iter()
-                    .filter(|v| v["rule"] == "placeholder")
-                    .count()
-            })
+            g["detail"]["violations"]
+                .as_array()
+                .map(|vs| vs.iter().filter(|v| v["rule"] == "placeholder").count())
         })
         .unwrap_or(0);
 
-    let timed_out = find("test").map(|g| g["status"] == "timed_out").unwrap_or(false);
+    let timed_out = find("test")
+        .map(|g| g["status"] == "timed_out")
+        .unwrap_or(false);
 
     StageScore {
         stage,
@@ -194,7 +194,10 @@ fn discover_stages(root: &Path, filter: Option<&str>) -> Result<Vec<PathBuf>> {
             continue;
         }
         if let Some(f) = filter {
-            if !path.file_name().is_some_and(|n| n.to_string_lossy().contains(f)) {
+            if !path
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().contains(f))
+            {
                 continue;
             }
         }
@@ -205,7 +208,12 @@ fn discover_stages(root: &Path, filter: Option<&str>) -> Result<Vec<PathBuf>> {
 }
 
 fn print_table(scores: &[StageScore]) {
-    let width = scores.iter().map(|s| s.stage.len()).max().unwrap_or(5).max(5);
+    let width = scores
+        .iter()
+        .map(|s| s.stage.len())
+        .max()
+        .unwrap_or(5)
+        .max(5);
 
     println!();
     // Leading space matches the solved-marker column on data rows.

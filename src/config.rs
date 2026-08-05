@@ -30,6 +30,11 @@ pub struct GateConfig {
     /// Per-gate timeout override; tests are the ones that hang.
     pub test_timeout_secs: Option<u64>,
     pub features: Vec<String>,
+    /// Cargo target selection for check/clippy. Defaults to `--all-targets`,
+    /// which is usually right but drags in benches — and a bench that needs
+    /// `#![feature(test)]` fails the gate on stable even when the library is
+    /// perfect. Set e.g. ["--lib", "--tests"] to override.
+    pub target_args: Vec<String>,
     pub all_features: bool,
     pub no_default_features: bool,
     pub workspace: bool,
@@ -51,6 +56,7 @@ impl Default for GateConfig {
             timeout_secs: 300,
             test_timeout_secs: Some(120),
             features: Vec::new(),
+            target_args: Vec::new(),
             all_features: false,
             no_default_features: false,
             workspace: false,

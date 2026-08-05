@@ -156,6 +156,15 @@ fn cargo(sub: &str, ws: &Workspace, cfg: &Config) -> Command {
     cmd
 }
 
+/// `--all-targets` unless the project asked for something narrower.
+fn apply_targets(cmd: &mut Command, cfg: &Config) {
+    if cfg.gate.target_args.is_empty() {
+        cmd.arg("--all-targets");
+    } else {
+        cmd.args(&cfg.gate.target_args);
+    }
+}
+
 fn compact_opts(cfg: &Config, context_lines: usize, max: usize, warnings: bool) -> CompactOptions {
     CompactOptions {
         context_lines,
@@ -173,7 +182,8 @@ pub fn run_check(
     max: usize,
 ) -> GateOutcome {
     let mut cmd = cargo("check", ws, cfg);
-    cmd.args(["--all-targets", "--message-format=json"]);
+    apply_targets(&mut cmd, cfg);
+    cmd.arg("--message-format=json");
 
     let out = match proc::run(cmd, cfg.gate.timeout()) {
         Ok(o) => o,
@@ -217,7 +227,8 @@ pub fn run_clippy(
     max: usize,
 ) -> GateOutcome {
     let mut cmd = cargo("clippy", ws, cfg);
-    cmd.args(["--all-targets", "--message-format=json"]);
+    apply_targets(&mut cmd, cfg);
+    cmd.arg("--message-format=json");
     cmd.arg("--");
     if cfg.gate.clippy_args.is_empty() {
         cmd.arg("-Dwarnings");

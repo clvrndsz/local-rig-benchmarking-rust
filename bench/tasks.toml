@@ -1,0 +1,123 @@
+# Benchmark task definitions.
+#
+# `baseline` is the gutted-state commit each run resets to. Recorded once, up
+# front, so a model that commits its work cannot move the target.
+#
+# `answers` is the pristine-upstream tag SHA. The tag is deleted for the
+# duration of a run and recreated from this SHA afterwards, which makes peeking
+# impossible rather than merely discouraged.
+
+root = "~/Documents/Projects/rust-katas"
+
+# Track A — construction. Gutted functions; make the crate's own suite pass.
+# Success: compiles && all tests pass && zero todo!() remaining.
+[[task]]
+name = "strsim-rs"
+track = "construction"
+path = "strsim-rs"
+baseline = "ddc2ce15725f"
+answers = "dacc84c0dc61"
+timeout_secs = 600
+# Already solved. The control: a harness that scores this as unsolved is broken,
+# and nothing measured after it means anything.
+control = "solved"
+
+[[task]]
+name = "hex"
+track = "construction"
+path = "hex"
+baseline = "1f6faf85079e"
+answers = "e25a8701f7f6"
+timeout_secs = 600
+
+[[task]]
+name = "glob"
+track = "construction"
+path = "glob"
+baseline = "10bbc32b0e93"
+answers = "cfa2a58f2e44"
+timeout_secs = 600
+
+[[task]]
+name = "humansize"
+track = "construction"
+path = "humansize"
+baseline = "6a633647d03c"
+answers = "be4ac44adcb8"
+timeout_secs = 600
+
+[[task]]
+name = "semver"
+track = "construction"
+path = "semver"
+baseline = "1b13b3256083"
+answers = "280ebcb6edac"
+timeout_secs = 600
+
+[[task]]
+name = "rctree"
+track = "construction"
+path = "rctree"
+baseline = "be919fe3b920"
+answers = "b904373a48d4"
+timeout_secs = 600
+
+[[task]]
+name = "textwrap"
+track = "construction"
+path = "textwrap"
+baseline = "37cb7e411fb9"
+answers = "e29daecac529"
+timeout_secs = 600
+
+# Track B — refactor. Working code; make it idiomatic without breaking it.
+# Success: tests stay green && pedantic count strictly decreases && API frozen.
+# These repos are private, so they are also the uncontaminated holdout.
+[[task]]
+name = "logstat"
+track = "refactor"
+path = "production/logstat"
+baseline = "7a27c385332e"
+answers = "19e9f6ca59c1"
+timeout_secs = 900
+
+[[task]]
+name = "fetchcfg"
+track = "refactor"
+path = "production/fetchcfg"
+baseline = "56b48ba72e30"
+answers = "61b7472f7ca3"
+timeout_secs = 900
+
+[[task]]
+name = "pinstate"
+track = "refactor"
+path = "production/pinstate"
+baseline = "3d88b75f84bc"
+answers = "7d7e1cd35a85"
+timeout_secs = 900
+
+# Track C — capstone. Greenfield builds from a spec, no starting code.
+#
+# Scored differently from the other tracks: the spec mandates a testable
+# library API, and hidden acceptance tests are copied into tests/ only *after*
+# the model finishes. Model-authored tests are a weak oracle — an implementation
+# and its tests can agree with each other and both misread the requirement.
+#
+# These will not saturate. Expect local models to score near zero; the value is
+# a ceiling test that stays meaningful as models improve.
+[[task]]
+name = "typespeed"
+track = "capstone"
+path = "bench/scratch/typespeed"
+baseline = ""
+answers = ""
+timeout_secs = 2700
+
+[[task]]
+name = "tuneshell"
+track = "capstone"
+path = "bench/scratch/tuneshell"
+baseline = ""
+answers = ""
+timeout_secs = 3600

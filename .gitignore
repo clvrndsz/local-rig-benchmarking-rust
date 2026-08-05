@@ -1,2 +1,3 @@
 /target
-*.baseline.json
+bench/scratch/
+bench/results/*.jsonl

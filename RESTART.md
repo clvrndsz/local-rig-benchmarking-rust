@@ -21,7 +21,10 @@ specified but not built.
 
 **Capstones untouched.** Never run.
 
-**No trustworthy cross-model numbers exist.** Nothing has been swept at n≥3.
+**Only one model has ever been benchmarked.** `qwen3:8b`, 21 scored cells. No
+other model has produced a single cell. `kata-bench` exists to compare models
+and has so far compared none — see "The model gap" below, which is the largest
+unexamined assumption in the project.
 
 ### The number that should govern everything
 
@@ -32,6 +35,36 @@ included — is a draw from that distribution. `--repeat 3` exists for this, and
 `compare.js` refuses to call a difference when ranges overlap.
 
 ---
+
+## The model gap
+
+Every finding in this file is a statement about **one 5 GB model**.
+
+| model | where | status |
+|---|---|---|
+| **`qwen3:8b`** | box, 7.5 GB @16k, 100% GPU | **the only one measured** — 21 cells |
+| `gemma4:12b` | box, pulled, 100% GPU | configured, **never run** |
+| `qwen3-coder:30b` | box, pulled, 42/58 CPU/GPU | configured, **never run** |
+| `qwen2.5-coder:7b` | laptop `localhost` (up, 200) | configured, never run |
+| `qwen3.5:4b` | laptop `localhost` (up, 200) | configured, never run |
+| `deepseek-coder-v2:16b` | — | removed; ollama rejects it, "does not support tools" |
+
+Two of these deserve a run before anything else is concluded:
+
+**`gemma4:12b` is the cheap control.** Fully GPU-resident, comparable speed,
+and it answers the question the whole document begs: are these findings about
+*small models*, or about *this* model? If the instruction-shape results and the
+tool-vocabulary collapse reproduce on gemma, they are structural. If they do
+not, much of this file is a qwen3 quirk.
+
+**`qwen3-coder:30b` should be re-tested under the driver.** It was excluded on
+latency — ~34 s/turn, and a whole-crate session needs many turns. **The driver
+changes that arithmetic**: one function at ~5 turns is roughly three minutes.
+It is the best Rust model on the box and the reason it was rejected no longer
+holds. This has never been measured, only assumed.
+
+The exclusion also predates every tooling improvement here. It was judged on a
+harness where `fill_fn` did not exist.
 
 ## Findings that should shape decisions
 
@@ -191,10 +224,22 @@ at baseline. The kata crates are untouched; ROADMAP.md ordering is unaffected.
 4. **Sweep with repeats** — `--only hex,textwrap-deep --repeat 3` across
    `--units crate|fn`. First trustworthy numbers. Nothing before this should be
    quoted as a result.
-5. **Re-test `qwen3-coder:30b` under the driver.** Ruled out at ~34 s/turn when
-   a session meant a whole crate; one function at ~5 turns is ~3 minutes. The
-   driver may buy back the best Rust model on the box, and this has never been
-   measured.
+5. **Run a second model.** See "The model gap" — after all this work,
+   `kata-bench` has compared none. `gemma4:12b` is the cheap control (resident,
+   comparable speed) and tells you whether these findings are structural or a
+   qwen3 quirk. `qwen3-coder:30b` is the interesting one: excluded on latency
+   under a harness where `fill_fn` did not exist, and the driver changes the
+   arithmetic from a whole-crate session to ~3 minutes per function.
+
+   Ready to run as-is:
+
+   ```sh
+   kata-bench --only hex --models qwen3:8b,gemma4:12b --units fn --repeat 3
+   kata-bench --only hex --models qwen3-coder:30b --units fn --repeat 3
+   ```
+
+   Keep `qwen3-coder:30b` in its own invocation — at 18 GB it evicts the others
+   from GPU, and mixing them in one sweep makes every timing incomparable.
 6. Capstones (task 33), restructured as walking-skeleton-then-slices so they
    score incrementally instead of 0/1.
 7. Autoresearch loop (tasks 34–36), only after the guards audit.

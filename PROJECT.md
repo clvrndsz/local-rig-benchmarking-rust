@@ -510,6 +510,11 @@ saturate; they stay meaningful as models improve.
 - **Any trustworthy number.** Four identical `hex` runs spanned **43–96%**.
   Nothing has been swept at n≥3, so no result in this repo should be quoted
   from a single cell — including the 26/27 above.
+- **Any cross-model comparison at all.** `qwen3:8b` is the only model ever
+  benchmarked — 21 cells. `gemma4:12b` and `qwen3-coder:30b` sit pulled on the
+  box, unused. Every finding here is a claim about one 5 GB model, and whether
+  it generalises is untested. `qwen3-coder:30b`'s exclusion on latency predates
+  `fill_fn` and the driver, and should be revisited rather than inherited.
 - **The refactor track.** 0/3 across three runs. Not a model limitation: there
   is no editing primitive it can use. `edit` needs byte-exact anchors,
   `replace_lines` was deleted, `rust_write` regenerates and drops the API, and

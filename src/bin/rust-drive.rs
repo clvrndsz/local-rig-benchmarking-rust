@@ -81,6 +81,21 @@ struct Cli {
     #[arg(long)]
     no_extensions: bool,
 
+    /// Allowlist passed to pi's `--tools`. Empty leaves the default set.
+    ///
+    /// Exists because prose does not stop a small model reaching for a tool
+    /// that cannot work. `prompt-refactor.md` says "Do not use `edit`"; on
+    /// logstat qwen3:8b called `edit` fifteen times — fourteen failing on
+    /// byte-exact anchor matching — and called the suggested `rust_write`
+    /// zero times. A one-shot named instruction is obeyed; a standing policy
+    /// about which tool to reach for is not. So withdraw the tool instead.
+    ///
+    /// The extension API cannot do this under `-p`: `setActiveTools` is
+    /// rejected during extension load, and `session_start` does not fire in
+    /// print mode. Both verified by probe.
+    #[arg(long, default_value = "")]
+    tools: String,
+
     /// Print the work queue and exit without invoking a model.
     #[arg(long)]
     list: bool,
@@ -740,6 +755,9 @@ fn run_pi(
         .args(["npx", "--yes", "@mariozechner/pi-coding-agent"])
         .args(["--provider", &cli.provider, "--model", &cli.model])
         .args(if cli.no_extensions { vec!["--no-extensions"] } else { vec![] });
+    if !cli.tools.trim().is_empty() {
+        cmd.arg("--tools").arg(cli.tools.trim());
+    }
     if let Some(text) = append_system {
         cmd.arg("--append-system-prompt").arg(text);
     }

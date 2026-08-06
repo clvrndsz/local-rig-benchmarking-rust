@@ -79,6 +79,14 @@ struct Cli {
     #[arg(long, default_value = "rust-drive")]
     driver: String,
 
+    /// Allowlist forwarded to pi's `--tools`. Empty leaves the default set.
+    ///
+    /// The measurable way to withdraw a tool the model cannot use. Telling it
+    /// not to use `edit` did not work: 15 calls, 14 failures, and zero uses of
+    /// the tool the prompt actually named.
+    #[arg(long, default_value = "")]
+    tools: String,
+
     /// Disable the driver's repair-playbook injection, for the control arm.
     ///
     /// The injection force-feeds the matching `rust-repair-loop` section into a
@@ -683,6 +691,11 @@ fn run_pi(
         .args(["npx", "--yes", "@mariozechner/pi-coding-agent"])
         .args(["--provider", &cli.provider, "--model", model])
         .args(if cli.arm == "baseline" { vec!["--no-extensions"] } else { vec![] })
+        .args(if cli.tools.trim().is_empty() {
+            vec![]
+        } else {
+            vec!["--tools", cli.tools.trim()]
+        })
         .args(["--mode", "json", "--no-session", "-p"])
         .arg(prompt)
         .current_dir(dir)
@@ -765,6 +778,11 @@ fn run_driver(
         .arg("--out")
         .arg(&unit_out)
         .args(if cli.arm == "baseline" { vec!["--no-extensions"] } else { vec![] })
+        .args(if cli.tools.trim().is_empty() {
+            vec![]
+        } else {
+            vec!["--tools", cli.tools.trim()]
+        })
         .args(if cli.no_repair_skill {
             // Empty path disables the playbook in the driver.
             vec!["--repair-playbook", ""]

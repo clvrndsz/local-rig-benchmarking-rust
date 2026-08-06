@@ -290,6 +290,32 @@ the reported error code*, roughly 100 tokens against 7.5 KB for the whole
 skill, which matters at a 16k ceiling. But the cheap version should have been
 the first experiment, and it is now the obvious control arm.
 
+## Withdrawing `edit` worked; whole-file write is the wrong primitive
+
+Three refactor runs, same tasks, changing one thing each time:
+
+| run | change | edits landed | outcome |
+|---|---|---|---|
+| 1 | original prompt | **0/3** | pedantic unchanged; 14 anchor failures |
+| 2 | prompt names `rust_write`, forbids `edit` | 1/17 | `edit` used **15** times anyway, `rust_write` **0** |
+| 3 | `edit` withdrawn via `--tools` | **6/6, 3/3, 1/1** | all three **INVALID** |
+
+Removing the tool did what prose could not. It also revealed the real problem.
+
+Every cell in run 3 destroyed the crate: logstat removed 20 assertions,
+fetchcfg lost its entire public API, pinstate lost `Pins` and `into_alternate`.
+
+The cause is **not** output truncation, which is what I predicted. fetchcfg's
+`lib.rs` was rewritten at 32, then 34, then 77 lines against a 170-line crate —
+three complete, syntactically valid files that simply omit most of the code.
+**The model regenerates from memory rather than reproducing what it did not
+intend to change.** That makes whole-file write wrong at any size, not merely
+at large ones, and it is why the durable fix is function-scoped (`replace_fn`).
+
+The guards held. The API-frozen check — added earlier the same day against a
+purely hypothetical gaming vector, with no evidence anyone would ever hit it —
+caught two of the three within hours.
+
 ## Second prediction, also written before the run
 
 The refactor prompt now names `rust_write` unconditionally, on the strength of

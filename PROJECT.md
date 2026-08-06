@@ -169,6 +169,24 @@ TypeScript modules in `~/.pi/agent/extensions/`, auto-discovered:
 name; when it is missing the tools still succeed and simply return no
 diagnostics, so the loop degrades silently into writing blind.
 
+### What the extension API cannot do under `-p`
+
+Verified by probe, not inferred:
+
+- `pi.setActiveTools()` / `pi.getAllTools()` **cannot be called during
+  extension load** — "Extension runtime not initialized. Action methods cannot
+  be called during extension loading."
+- `session_start` **never fires in print mode**, which is the mode the bench
+  and driver use. A probe extension loaded fine (it wrote its marker) and its
+  `session_start` handler never ran.
+
+So withdrawing a tool has to happen on the command line, with `--tools
+<allowlist>` (spans built-in, extension and custom tools). That matters because
+prose does not stop a small model reaching for a tool that cannot work:
+`prompt-refactor.md` says "Do not use `edit`", and on logstat qwen3:8b called
+`edit` fifteen times — fourteen failing on byte-exact anchors — while calling
+the `rust_write` the prompt named **zero** times.
+
 ### Operational rule
 
 **Exactly one pi process at a time.** Ollama runs `OLLAMA_NUM_PARALLEL=1` and

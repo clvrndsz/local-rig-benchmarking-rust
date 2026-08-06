@@ -150,6 +150,12 @@ fn render_diagnostics(out: &mut String, c: &Compacted) {
     if c.suppressed_by_scope > 0 {
         notes.push(format!("{} out of scope", c.suppressed_by_scope));
     }
+    if c.suppressed_as_stub_noise > 0 {
+        notes.push(format!(
+            "{} from unwritten bodies",
+            c.suppressed_as_stub_noise
+        ));
+    }
     let _ = writeln!(out, "  [{}]", notes.join("; "));
 }
 
@@ -199,6 +205,17 @@ fn render_one(out: &mut String, d: &CompactDiagnostic) {
             None => {
                 let _ = writeln!(out, "  also: {}:{}", s.file, s.line);
             }
+        }
+    }
+    // The declaration rustc pointed at but declined to quote. This is the line
+    // that stops a reader guessing variant names.
+    if let Some(def) = &d.definition {
+        let _ = writeln!(out, "  {}:{} declares:", def.file, def.line);
+        for l in &def.lines {
+            let _ = writeln!(out, "  | {}", l.trim_end());
+        }
+        if def.truncated {
+            let _ = writeln!(out, "  | ...");
         }
     }
     for h in &d.help {

@@ -1,3 +1,6 @@
 /target
 bench/scratch/
 bench/results/*.jsonl
+# Per-unit transcripts from rust-drive. Compacted after each session, but still
+# bulky and reproducible — the scored results are the .json/.md files.
+bench/results/drive-*/

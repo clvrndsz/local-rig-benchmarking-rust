@@ -70,6 +70,24 @@ baseline = "37cb7e411fb9"
 answers = "e29daecac529"
 timeout_secs = 600
 
+# Deep-gut variants. Bench-only clones under bench-deep/, so the kata crates
+# stay exactly as the curriculum in ROADMAP.md expects them.
+#
+# Why these exist: the ordinary construction tasks hold 1-3 stubs, which gives
+# the harness almost nothing to exercise — few failures, so few retries, so
+# almost no chance to observe whether repair guidance helps. It also leaves no
+# headroom: hex sits at 93% median, close to saturated. These carry 6+ units
+# and a much larger test surface.
+[[task]]
+name = "textwrap-deep"
+track = "construction"
+path = "bench-deep/textwrap"
+baseline = "cf3d3b49edcb"
+answers = "e29daecac529"
+# Six units at up to two attempts each; the flat 600s used elsewhere truncates
+# these mid-run, which would read as a capability limit rather than a budget.
+timeout_secs = 2400
+
 # Track B — refactor. Working code; make it idiomatic without breaking it.
 # Success: tests stay green && pedantic count strictly decreases && API frozen.
 # These repos are private, so they are also the uncontaminated holdout.

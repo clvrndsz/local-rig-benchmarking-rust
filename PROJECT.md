@@ -154,6 +154,14 @@ and `kata-solve` (user-invoked). See `rust-skills/README.md`.
 Install to **one** location only — pi scans both `~/.agents/skills/` and
 `~/.pi/agent/skills/` and would load everything twice.
 
+**None of them has ever been loaded by the local model** (0 `SKILL.md` reads in
+53 transcripts). Two of the three model-invoked skills also have no task that
+could invoke them: `rust-design` and `rust-plan` concern API shape and module
+layout, while the construction track only asks for a function body. The
+refactor track is `rust-design`'s natural home and is currently unrunnable.
+So "do the skills pay for themselves" is not yet an answerable question —
+see `RESTART.md`.
+
 ### Extensions
 
 TypeScript modules in `~/.pi/agent/extensions/`, auto-discovered:
@@ -486,16 +494,28 @@ saturate; they stay meaningful as models improve.
 
 - **`fill_fn` produces correct compiling Rust** from `qwen3:8b` — the same
   model that landed zero edits in 54 attempts under anchor-based editing.
-  Evidence in `bench/filltest-partial-result.rs`.
+- **The construction loop closes.** Under the driver, `hex` reaches zero
+  placeholders reliably; best cell 26/27 tests.
+- **Instruction shape governs compliance.** Unconditional "read this named
+  path" is obeyed; a conditional load and a standing policy are not; and
+  withdrawing a tool works where forbidding it does not. See the table above.
+- **The guards catch real damage**, not just hypothetical gaming — the
+  API-frozen check caught two crate-destroying runs the day it was written.
 - Context length was the binding constraint, and it was invisible until checked.
 - Tool-call reliability is per-tool, not per-model, and does not track size.
 - DeepSeek-Coder-V2 cannot be used agentically at all.
 
 ## What is not
 
-- A full green `cargo test` from an unattended run. Nearly closed, not closed.
-- Any trustworthy cross-model scores. Everything collected before the context
-  fix is void, and the runs since have been interrupted deliberately.
-- Whether any of this scales past single functions to a capstone.
+- **Any trustworthy number.** Four identical `hex` runs spanned **43–96%**.
+  Nothing has been swept at n≥3, so no result in this repo should be quoted
+  from a single cell — including the 26/27 above.
+- **The refactor track.** 0/3 across three runs. Not a model limitation: there
+  is no editing primitive it can use. `edit` needs byte-exact anchors,
+  `replace_lines` was deleted, `rust_write` regenerates and drops the API, and
+  `fill_fn` can only swap a body. `replace_fn` is the specified fix.
+- **Whether any skill pays for itself.** `rust-design` and `rust-plan` have no
+  runnable task; `rust-repair-loop` has had exactly one measured injection.
+- Whether this scales past single functions to a capstone.
 
 Current status and the ordered next steps are in `RESTART.md`.

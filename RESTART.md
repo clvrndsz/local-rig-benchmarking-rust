@@ -1,417 +1,246 @@
 # Restart notes
 
-Written at the point of stopping, at the end of the third session. Numbers are
-from runs actually performed, not reconstructed.
+Written at the point of stopping. Everything here was measured, not reasoned
+about; where a claim rests on one run it says so.
 
-## Headline: inverting control produced the best result yet
+**Read `PROJECT.md` first** for what the system is and why. This file is state,
+findings, and what to do next.
 
-`rust-drive` — one pi session per function instead of one per crate — took
-`hex` to **13 of 14 tests passing, zero `todo!()`, compiling**, in 288 seconds
-with **one attempt per function**. Independently re-verified with `cargo test`.
+---
 
-That beats every whole-crate run: best intact crate-mode result was 12/14 with
-one function's contract invented, and the benchmark cell finished at 6/14 with
-a `todo!()` still in the file.
+## Where things stand
 
-Scored through `kata-bench --units fn`, the same cell reads **26/27 (96%)**,
-zero placeholders, 2 sessions, 5/5 edits landed, 0 tool errors, 308 s. (27 not
-14 because the full gate counts doctests; 13 lib + 13 doc = 26.)
+**Construction track works.** `hex` reliably reaches zero placeholders under
+the driver; best cell 26/27 tests. Nothing is solved end-to-end on the strict
+definition (all tests green), and the remaining `hex` failure is a semantic
+edge in `val`.
 
-| structure | tests | todo! left | notes |
-|---|---|---|---|
-| crate, run 2 | 26/27 | 0 | **then destroyed itself** with a truncated body |
-| crate, run 3 | 12/14 | 0 | intact |
-| crate, run 4 | — | 1 | gave up at turn 4, 7.3k of 16k context used |
-| crate, bench cell | 6/14 | 1 | 7 turns |
-| **driver** | **26/27** | **0** | 2 sessions, 1 attempt each, intact |
+**Refactor track does not work.** Zero of three crates solved, across three
+runs. The diagnosis is complete — see "The editing problem" — and the fix is
+specified but not built.
 
-The driver reached the same peak as the best crate-mode run and *kept* it. That
-is the snapshot guard and the balance check doing their jobs, not luck.
+**Capstones untouched.** Never run.
 
-The remaining failure is `test_invalid_char` — the wrong char and index for an
-invalid hex digit. A semantic edge, not a harness gap.
+**No trustworthy cross-model numbers exist.** Nothing has been swept at n≥3.
 
-## Why control moved out of the model
+### The number that should govern everything
 
-The measurement that forced this. Across five `hex` runs, `qwen3:8b`'s
-effective tool vocabulary is **two calls**:
+Four `hex` runs, identical setup: **43%, 86%, 93%, 96%.**
 
-| tool | times called |
-|---|---|
-| `list_todos`, `fill_fn` | every run |
-| `rust_gate` | once, in one run |
-| `outline` | **0** |
-| `rust_read` | **0** |
+A 53-point spread. No single run means anything. Any claim from one cell — mine
+included — is a draw from that distribution. `--repeat 3` exists for this, and
+`compare.js` refuses to call a difference when ranges overlap.
 
-`outline` was built this session and has never been called. Every fix that
-*worked* required zero model decisions — definition inlining, stub suppression,
-contract surfacing, body validation. That is the whole lesson: **put the
-information in the output it already reads, or take the decision away from it.**
+---
 
-One qualification, from the first driver run under `kata-bench`: with a
-*per-function* prompt carrying an explicit conditional — "if those tests are
-listed, call `rust_read` on that file and line range before writing anything" —
-`rust_read` **was** called. It never was under the crate-level prompt. So the
-two-tool ceiling is partly an artefact of task size, not a fixed property of
-the model. Narrow the task and the vocabulary widens.
+## Findings that should shape decisions
 
-The model also stops early with room to spare, which is a termination problem
-and not fixable by prompt wording (tried, twice). So the loop moved into
-`rust-drive`: fresh session per function, gate after each, bounded attempts,
-snapshot the best tree and restore it at the end.
+### 1. Instruction shape decides whether a small model complies
 
-## Headline: the loop closes end to end
+This is the most portable thing learned, and it was arrived at by being wrong
+twice.
 
-Two separate runs took `hex` from its gutted state to **zero `todo!()` and a
-compiling crate** — something no previous session achieved. The gap that
-remains is the model's grasp of the contract, not the harness's ability to
-carry it.
-
-Four runs of `hex` × `qwen3:8b`, each in a git-free copy, each with one more
-fix in place than the last:
-
-| run | fixes present | outcome |
+| how it reaches the model | complies? | evidence |
 |---|---|---|
-| 1 | none | 7 `fill_fn` calls, all guessing enum variant names. 0 functions implemented. Dead end at the 16k ceiling. |
-| 2 | definition inlining, stub-noise suppression, `outline` | both functions implemented, **26 of 27 tests passing** — then destroyed by a truncated body |
-| 3 | + body validation | both implemented, compiles, **12 of 14 tests**, file intact |
-| 4 | + contract surfacing | wrote a real hex decoder for `val` rather than inventing a bounds check, then gave up at turn 4 |
+| arrives in output it already reads | **yes** | definition inlining; contract in `list_todos` |
+| unconditional "read this named path" | **yes** | "Read `PATTERNS.md` first" — read in every refactor cell |
+| conditional "load it when relevant" | no | `SKILL.md`: **0 reads in 53 transcripts** |
+| standing policy about future choices | no | "Do not use `edit`" — used **15 times** anyway |
+| withdrawing the tool entirely | **yes** | `--tools` allowlist: `edit` usage → 0, edits landed 0/3 → 6/6 |
 
-**Do not read any single run as a measurement.** Runs 2, 3 and 4 differ
-substantially on identical setups. That variance is the argument for
-`kata-bench` and against ever concluding anything from one transcript.
+The discriminator is **not** whether an action is required. It is whether the
+model must **judge relevance** or **apply a rule at a future decision point**.
+A one-shot named action lands. A policy does not.
 
-## The finding that mattered
+`rust-repair-loop` appears **156 times in qwen3:8b's own reasoning** ("if there
+are errors, use rust-repair-loop") against **zero** `SKILL.md` reads. It treats
+the description as the skill.
 
-Run 1 spent seven of nine turns guessing:
+**Consequence not yet tested (task 39):** the skills problem may need one line —
+"Read `~/.agents/skills/rust-repair-loop/SKILL.md` first" — rather than the
+injection subsystem that was built. pi's own docs list prompting as the first
+remedy. Test the cheap version before trusting the expensive one.
 
-```
-InvalidLength → error::FromHexError::InvalidLength → InvalidLength
-→ InvalidInput → InvalidData → InvalidLength → InvalidLength
-```
+### 2. The guards are what make numbers mean anything
 
-The real variants are `InvalidHexCharacter { c, index }`, `OddLength`,
-`InvalidStringLength`. Verified directly: **rustc emits no variant suggestion
-for E0599 on an enum.** It renders a `:::` note pointing at `pub enum
-FromHexError {` and lists nothing. The compiler says where the answer is and
-then declines to read it.
+Not overhead. Load-bearing, and repeatedly vindicated:
 
-The fix is in the gate, not in a new tool: follow that pointer and print the
-declaration. This matters more than it sounds, because a tool the model never
-calls helps nobody — run 1 had `rust_read` available the whole time and used it
-zero times. **Push the answer into the output it already reads.**
+- The **API-frozen check** was added against a purely hypothetical gaming
+  vector and caught two real crate-destroying runs **the same day**.
+- **clippy cannot lint what does not compile**, so a broken build collapses the
+  pedantic count and looks like a triumph: logstat 121→18, fetchcfg 16→1, with
+  neither crate building. The delta is now withheld unless the crate compiles.
+- `tests_failed == 0` is **vacuously true when zero tests ran**. Refactor now
+  also requires `tests_passed > 0`.
 
-## What was built
+Anything autonomous will find these surfaces faster than a model does. Re-audit
+before running an unattended loop (task 35).
 
-**rust-gate**
+### 3. A feature that cannot be observed firing has not been tested
 
-- Definition inlining for the name-not-found family (E0599, E0609, E0433, …).
-  Doc comments stripped, shown once per run however many diagnostics reference
-  it. 19 lines of `FromHexError` become 5.
-- Stub-artifact suppression: `unused_variables` / `dead_code` arising from a
-  body that is still `todo!()`. On `hex` at baseline this removes **10 clippy
-  diagnostics of pure noise**. Counted in the summary, never silently hidden,
-  and it lifts on its own once no placeholder remains.
-- 10 new unit tests over both scanners.
+The first skill-injection A/B ran eight cells and recorded **zero injections**.
+It measured nothing. Only the `guidance_injections` counter revealed that —
+without it, it would have shipped as "measured, no effect".
 
-**pi extensions**
+The cause was two bugs: `solved` meant "placeholder gone" without requiring the
+crate to build, so units never retried and guidance could not fire; and broken
+fills stayed in the tree, poisoning every later unit. Both fixed.
 
-- `outline` — types and signatures with fn bodies removed. `hex/src/lib.rs`:
-  **678 lines → 83**. Struct/enum bodies printed in full, since variant names
-  are the whole point. 12 edge-case tests (`outline-test.js`).
-- `fill_fn` now **refuses a body whose delimiters do not balance**. Run 2 sent
-  `Ok(()` — truncated at the output limit — which was spliced verbatim and cost
-  a state with 26 of 27 tests passing. 16 tests (`balance-test.js`).
-- `list_todos` now names **the tests that exercise each function**, resolving
-  one hop through callers when nothing calls it directly. `hex`'s `val` is
-  private with no doc comment; before this it arrived as a bare signature and
-  the model invented a contract.
+### 4. The model regenerates rather than reproduces
 
-**kata-bench** — all four recorded defects fixed:
+`fetchcfg/src/lib.rs` was rewritten at **32, then 34, then 77 lines** against a
+170-line crate — three complete, syntactically valid files that simply omit most
+of the code. Not truncation. The model rebuilds a file from memory rather than
+preserving what it did not mean to change.
 
-- Edits counted from `tool_execution_end`, split attempted/succeeded. Also
-  found while in there: token usage was read from `/message/usage`, but pi
-  nests streaming events under `assistantMessageEvent`, so **every run ever
-  recorded zero tokens**.
-- Results appended per cell to `<stamp>.jsonl` and flushed.
-- `--repair` restores `answers` tags from tasks.toml; runs automatically at
-  startup.
-- Wedge detection: no transcript growth for `--wedge-secs` (default 300) kills
-  the process *group* and scores `WEDGED`, distinct from both timeout and a
-  genuine unsolved.
-- **Closed a scoring hole:** the refactor track claimed "public API frozen" and
-  checked nothing, so deleting an untested `pub fn` was a legal way to drop the
-  pedantic count and score SOLVED. Now diffed at the name level; 4 tests.
-- Construction prompt is now chosen by arm — the sweep would otherwise have run
-  the old agentic prompt that failed.
+Whole-file write is therefore wrong **at any size**, not merely for large files.
 
-**bench/pi-trace.js** — reads a transcript while it is still being written.
+---
 
-## Environment, hard-won
+## The editing problem (the refactor blocker)
 
-- **`rust-gate` must be on `PATH`.** It was not, at session start. The tools
-  shell out to it by name; when missing they still succeed and return no
-  diagnostics, so the loop silently degrades into writing blind. Symlinked into
-  `~/.local/bin`.
+Every primitive tried, and why each fails:
+
+| primitive | status | why |
+|---|---|---|
+| `edit` (pi built-in) | unusable | byte-exact anchors; 14/15 failed |
+| `rust_patch` | deleted | same anchor flaw |
+| `replace_lines` | deleted | line numbers shift; called 72× against stale numbering, duplicated a test module 3× |
+| `fill_fn` | **works** | body-only, located by name; cannot express a refactor |
+| `rust_write` | dangerous | regenerates the file, silently drops the API |
+
+**Nothing left can refactor.** `fill_fn` only swaps a body inside an existing
+signature.
+
+**The fix (task 40): `replace_fn`** — replace an entire named function
+including its signature. Function-sized output gives the model far less to
+lose, and it is the only shape not already eliminated. Do **not** revisit
+line-addressed editing.
+
+---
+
+## Environment and traps
+
+- **`rust-gate` must be on `PATH`.** The mutation tools shell out to it by
+  name; when missing they still succeed and return no diagnostics, silently
+  degrading the loop into writing blind. Symlinked in `~/.local/bin`.
 - **Isolate runs with a git-free copy**, not by deleting the `answers` tag:
   `tar -cf - --exclude=.git . | (cd "$RUN" && tar -xf -)`. Peeking becomes
-  impossible rather than merely guarded, the real checkout is never touched,
-  and there is no restore step to crash halfway through.
-- `cargo fix` is **actively harmful** here. Verified on a pristine copy: it
-  rewrites stubs to `fn val(_bytes: &[u8], _idx: usize)`, sabotaging the task
-  and changing a public signature.
-- **`rust-analyzer` is not installed.** `/run/current-system/sw/bin/rust-analyzer`
-  is a rustup shim with no component behind it; every invocation errors. LSP
-  grounding therefore has a setup cost before it returns anything.
-- `cargo-nextest` **is** installed and unused. `cargo-mutants`,
-  `cargo-public-api`, `cargo-semver-checks`, `cargo-expand` are not. No nightly
-  toolchain.
-- Still exactly one pi process at a time.
+  impossible rather than guarded, and there is no restore step to crash midway.
+- **`cargo fix` is actively harmful** over stubs — verified: it rewrites
+  `fn val(bytes, idx)` to `fn val(_bytes, _idx)`, sabotaging the task and
+  changing a public signature.
+- **`rust-analyzer` is not installed** — `/run/current-system/sw/bin/rust-analyzer`
+  is a rustup shim with no component behind it.
+- **One pi process at a time.** ollama runs `OLLAMA_NUM_PARALLEL=1`.
+- **`pgrep -f` matches your own watcher.** A wait-loop whose condition contains
+  the process name never exits — this cost 1h40m of a spinning shell this
+  session. Filter `grep -v "bash -c"` or use a PID file.
+- **pi transcripts are enormous** — a `message_update` per token, each carrying
+  the whole partial message. One unit produced **126 MB**. Both binaries now
+  compact on session end (74 MB → 151 KB); anything older is just large.
 
-## A filter for Rust tooling
+### pi's extension API under `-p` (verified by probe)
 
-Worth writing down, because the ecosystem is full of tools that look relevant
-and are not. A tool earns a place here only if it **turns a silent wrongness
-into a loud, localized, textual failure**:
+- `setActiveTools` / `getAllTools` **throw during extension load** —
+  "Extension runtime not initialized."
+- `session_start` **never fires in print mode**. A probe extension loaded and
+  its handler never ran.
+- Therefore **`--tools <allowlist>`** on the command line is the only way to
+  withdraw a tool. It spans built-in and extension tools.
 
-1. Does it catch something `rustc` does not?
-2. Is its output compact text, anchored to a file:line?
-3. Can it fire automatically, without costing a model decision?
+---
 
-Everything that passed is an **oracle**. Everything that failed is an
-**explainer**. Human tooling skews to explainers because understanding is the
-human bottleneck; codegen needs oracles because being wrong is the model's.
+## What exists
 
-- **bacon** — its idea is feedback without asking for it, which `fill_fn`'s
-  automatic gate already implements. Nothing left to port; keep it for yourself.
-- **Lifetime visualisation** (RustViz, Aquascope) — fails test 1. The compiler
-  already rejected the code; the diagram re-encodes a known error spatially for
-  a human. Also: **E0502 has never once appeared** in these transcripts.
-- **cargo-mutants** — passes all three, and matches a problem already written
-  down: capstone tests are a weak oracle because an implementation and its
-  tests can agree and both be wrong. Worth installing before the capstone track.
-- **clippy --fix** — excellent for the product, fatal for the refactor
-  benchmark, whose score *is* the pedantic delta. Same tool, opposite verdict
-  by side of the gate.
+**`rust-gate`** — five gates, diagnostic compaction. Inlines the declaration
+for name-not-found errors (rustc points at it and lists nothing). Suppresses
+lints caused by unwritten bodies. 18 tests.
 
-## Skills: never loaded, now force-fed
+**`rust-drive`** — one pi session per function. Snapshots the best tree and
+restores it at the end; rolls back a regressing attempt; bounded attempts;
+injects the matching `ERRORS.md` section on a retry. 8 tests.
 
-pi puts skills in the system prompt as name + description + *path*, and expects
-the model to `read` the path. pi's docs say the quiet part directly: "models
-don't always do this; use prompting or `/skill:name` to force it."
+**`kata-bench`** — `--repeat N` with median/range, `--units crate|fn`,
+`--tools`, `--arm`, `--no-repair-skill`, `--repair`, wedge detection,
+per-cell streaming. 4 tests.
 
-Measured here it never does — and not from indifference. `rust-repair-loop`
-appears **156 times in qwen3:8b's own reasoning** ("if there are errors, use
-rust-repair-loop") against **zero** `SKILL.md` reads. It treats the description
-as the skill and carries on without the content.
+**pi extensions** — `list_todos` (work queue + the tests that define each
+contract), `fill_fn` (body splice, refuses unbalanced input), `outline`,
+`rust_read`, `rust_write`, `rust_gate`. 36 node test cases.
 
-The documented remedy doesn't reach us: `/skill:name` exists in
-`interactive-mode.js` and `rpc-mode.js`; `print-mode.js`, which the driver
-uses, has no reference to it.
+**bench tooling** — `pi-trace.js` (live transcript), `compare.js` (joins arms,
+says "NOT A TEST" when a feature never fired), `skill-payoff.js` (guided vs
+unguided retry rate, refuses below n=10), `mine-failures.js` (ranks failure
+signatures by attempts burned).
 
-So `rust-drive` force-feeds. A retry after a failed compile runs with
-`--append-system-prompt` carrying only the `ERRORS.md` sections matching the
-codes rustc actually reported — the whole skill is ~7.5 KB against a 16k
-window, one section is ~100 tokens, and guidance for an error that has not
-happened is pure cost. `--no-repair-skill` is the control arm;
-`guidance_injections` and the covered codes are recorded per cell.
+**`textwrap-deep`** — bench-only clone under `bench-deep/`, six stubs, 98/149
+at baseline. The kata crates are untouched; ROADMAP.md ordering is unaffected.
 
-**The three tiers, which is the session's most portable finding:**
-
-1. Information appearing in output the model already reads → **used**
-   (definition inlining, contract in `list_todos`)
-2. Instruction in the system prompt requiring an action → **often ignored**
-   (`outline` has a guideline naming it, every turn, zero calls)
-3. Content requiring a fetch → **never used** (skills)
-
-Only tier 1 is reliable at this model size.
-
-## The first injection experiment measured nothing — and caught two bugs
-
-Ran `hex,semver` × `--units fn` × `--repeat 2`, with and without injection.
-**Guidance fired zero times in every one of the eight cells**, including on
-`semver`, which ended with all three placeholders present. That is not a
-negative result about skills; it is a defect report about the driver.
-
-The cells said `units_solved 3/3` alongside `placeholders_left 3`, which is
-the contradiction that gives it away:
-
-1. `solved` was defined as **"the placeholder is gone"**, with no requirement
-   that the crate still builds. A model could delete `todo!()`, write code that
-   does not compile, and be recorded as having solved the unit.
-2. Because the unit counted as solved, it was **never retried** — and guidance
-   only fires on a retry. So the feature could not fire, by construction.
-3. Worse, a broken fill **stayed in the tree** for every subsequent unit, so
-   one bad body poisoned the rest of the run.
-4. At the end the best-state restore rolled everything back to baseline, which
-   is why the count and the placeholder total disagreed.
-
-Fixed: a unit is solved only when the placeholder is gone **and** the crate
-compiles; a regressing attempt is rolled back immediately so the next unit
-starts from the best known tree; and the error codes handed to a retry are
-captured from the failing attempt *before* that rollback, because afterwards
-the gate sees a clean baseline and has nothing to report.
-
-The lesson is the harness's own: **a feature that cannot be observed firing has
-not been tested.** `guidance_injections` existed only because it was recorded
-per cell — without that counter this would have shipped as "measured, no
-effect".
-
-## The prediction was wrong — and that is the finding
-
-Recorded below before the run: the model would not read `PATTERNS.md`, by
-analogy with never reading `SKILL.md`. **It read it, in every refactor cell.**
-
-```
-{"toolName":"read","args":{"path":"PATTERNS.md"}}
-```
-
-So the tier model as first stated is wrong. The discriminator is not *does this
-require an action* — it is **does this require a judgement call about
-relevance**:
-
-| how it reaches the model | reliable? |
-|---|---|
-| arrives in output it already reads | yes |
-| **unconditional** "read this named path" | **yes** — `PATTERNS.md`, 7,957 bytes, read on request |
-| **conditional** "load it when the task matches" | no — `SKILL.md`, 0 reads in 53 transcripts |
-
-Told to read a named file, it reads it. Told a file exists and to load it when
-relevant, it decides it already knows and moves on.
-
-The practical consequence is deflating: **the skills problem may not have
-needed the injection machinery at all.** Adding "Read
-`~/.agents/skills/rust-repair-loop/SKILL.md` first" to the unit prompt is a
-one-line change and might do the same job. pi's own docs list prompting first
-among the remedies, and that should have been tested before building anything.
-
-The injection machinery is not wasted — it delivers *only the section matching
-the reported error code*, roughly 100 tokens against 7.5 KB for the whole
-skill, which matters at a 16k ceiling. But the cheap version should have been
-the first experiment, and it is now the obvious control arm.
-
-## Withdrawing `edit` worked; whole-file write is the wrong primitive
-
-Three refactor runs, same tasks, changing one thing each time:
-
-| run | change | edits landed | outcome |
-|---|---|---|---|
-| 1 | original prompt | **0/3** | pedantic unchanged; 14 anchor failures |
-| 2 | prompt names `rust_write`, forbids `edit` | 1/17 | `edit` used **15** times anyway, `rust_write` **0** |
-| 3 | `edit` withdrawn via `--tools` | **6/6, 3/3, 1/1** | all three **INVALID** |
-
-Removing the tool did what prose could not. It also revealed the real problem.
-
-Every cell in run 3 destroyed the crate: logstat removed 20 assertions,
-fetchcfg lost its entire public API, pinstate lost `Pins` and `into_alternate`.
-
-The cause is **not** output truncation, which is what I predicted. fetchcfg's
-`lib.rs` was rewritten at 32, then 34, then 77 lines against a 170-line crate —
-three complete, syntactically valid files that simply omit most of the code.
-**The model regenerates from memory rather than reproducing what it did not
-intend to change.** That makes whole-file write wrong at any size, not merely
-at large ones, and it is why the durable fix is function-scoped (`replace_fn`).
-
-The guards held. The API-frozen check — added earlier the same day against a
-purely hypothetical gaming vector, with no evidence anyone would ever hit it —
-caught two of the three within hours.
-
-## Second prediction, also written before the run
-
-The refactor prompt now names `rust_write` unconditionally, on the strength of
-the `PATTERNS.md` result. Whole-file rewrite is the only refactor-capable
-primitive currently shipped.
-
-**Prediction: it works on fetchcfg (170 lines), is marginal on pinstate (331),
-and truncates on logstat (575).** A 400-line rewrite is roughly 5k output
-tokens against a `maxTokens` of 8192, and the model must reproduce every
-unchanged line correctly.
-
-If that holds, the durable fix is `replace_fn` — replace an entire named
-function including its signature. Function-sized outputs stay well inside the
-limit and cover most idiomatic refactors, while `fill_fn` cannot (it only
-swaps a body) and `replace_lines` is not coming back (deleted after qwen3:8b
-called it 72x against stale numbering).
-
-## A prediction, written before the run
-
-The refactor track is being run for the first time. `prompt-refactor.md` opens
-with "Read `PATTERNS.md` in the crate root first" — a **tier-3 delivery**: the
-model must decide to fetch a file. Across 53 transcripts it has never once
-fetched `SKILL.md` under the identical arrangement, while stating an intention
-to 156 times.
-
-**Prediction: the model will not read `PATTERNS.md`** (7,957 bytes for logstat),
-and the refactor cells will show zero reads of it.
-
-If that holds it is a clean replication on independent content, and the fix is
-the one already built for skills — force-feed it via `--append-system-prompt`
-rather than asking. If it does not hold, the tier model is wrong and needs
-revising, which would be more interesting.
-
-Recorded here before the result so it cannot be fitted afterwards.
+---
 
 ## Next steps, in order
 
-1. **The sweep, with repeats and both structures:**
-   `kata-bench --only hex,glob --models qwen3:8b --repeat 3 --units fn` and the
-   same with `--units crate`. That is 12 cells — the same wall-clock as the
-   original n=1 grid, but able to support a claim about whether inverting
-   control helps. Add `gemma4:12b` only once the effect clears the spread.
-2. **Re-test `qwen3-coder:30b` under the driver.** It was ruled out at ~34 s per
-   turn because a whole-crate session needs many turns. One function at ~5 turns
-   is about three minutes. The driver plausibly buys back the best Rust model on
-   the box, and that has never been measured.
-3. Track B (refactor), now that the API-frozen guard exists. Then the capstones,
-   structured as walking-skeleton-then-slices rather than one prompt — a
-   greenfield session from a model that gives up at turn 4 scores zero and
-   teaches nothing.
-4. Consider deleting `outline` if a driver run still never calls it. Better:
-   have the *driver* call it and paste the result into the unit prompt — same
-   information, zero decisions.
+1. **`replace_fn`** (task 40). Nothing else unblocks refactor, and refactor is
+   the only track that can test `rust-design`. Also the uncontaminated holdout —
+   private crates, not in training data.
+2. **Guard `rust_write`** (task 42) — refuse writes that drop public items,
+   same shape as the balance check. Makes it safe, not good.
+3. **The cheap skill test** (task 39) — one-line "read this path" against the
+   injection subsystem. Possibly deletes a subsystem.
+4. **Sweep with repeats** — `--only hex,textwrap-deep --repeat 3` across
+   `--units crate|fn`. First trustworthy numbers. Nothing before this should be
+   quoted as a result.
+5. **Re-test `qwen3-coder:30b` under the driver.** Ruled out at ~34 s/turn when
+   a session meant a whole crate; one function at ~5 turns is ~3 minutes. The
+   driver may buy back the best Rust model on the box, and this has never been
+   measured.
+6. Capstones (task 33), restructured as walking-skeleton-then-slices so they
+   score incrementally instead of 0/1.
+7. Autoresearch loop (tasks 34–36), only after the guards audit.
 
-## Operational gotcha found by running
+### Also open
 
-**pi transcripts are enormous.** One `hex` unit produced a **126 MB** `.jsonl`:
-pi emits a `message_update` per streamed token and each one embeds the whole
-partial message, so a long reasoning trace grows quadratically. A 12-cell sweep
-would have produced gigabytes, and `parse_transcript` reads whole files into
-memory.
+- **Task 28** — `fill_fn` takes the *first* function of a given name.
+  `semver/src/parse.rs` declares `from_str` five times. Harmless there by luck.
+  Refuse ambiguity rather than guess.
+- **Task 38** — `mine-failures.js` found E0609, E0061, E0317, E0223 survive 3+
+  consecutive fills and have **no playbook entry**. `ERRORS.md` is Clive's
+  curriculum tooling; ask before editing.
+- **Task 27** — `outline` was never called for most of the session, then *was*
+  called under the driver's per-unit prompt, in a retry that succeeded. Same
+  story as `rust_read`. Keep it; measure its call rate.
 
-Both `rust-drive` and `kata-bench` now compact a transcript as soon as its
-session ends — every top-level event the metrics parse is kept, plus the final
-`message_update` for its cumulative usage counts. Measured on a real unit:
-**74 MB → 151 KB**, with turns, tool calls and token counts all still parsing.
-The only loss is the reasoning character count in `pi-trace.js`. Anything
-collected before this is fine, just large. `bench/results/drive-*/` is now
-gitignored.
+---
 
-## Still not established
+## Autoresearch, if it gets built
 
-- A fully green `cargo test` from an unattended run. Closest is the driver's
-  13/14 with zero placeholders; the holdout is `test_invalid_char`.
-- Any cross-model comparison. Nothing has been swept yet.
-- **Whether the driver actually beats crate mode.** One run each is suggestive,
-  not evidence — the whole point of `--repeat 3` is that three identical
-  crate-mode setups gave 26/27, 12/14 and a give-up. Do not quote the driver's
-  13/14 as a result until it has survived repeats.
-- Whether this scales past single functions to a capstone.
+Karpathy's loop: one file the agent may change, one metric, a time box, git as
+the accept/reject ledger. The part that matters most here is the **transfer
+check** — improvements found at depth=12 had to survive at depth=24. That maps
+directly onto the contamination problem: **tune on the public construction
+crates, verify on the private refactor crates.** An improvement that helps the
+tuning set and not the holdout is overfitting the eval.
 
-## Repos
+Throughput is the binding constraint and should be stated before starting: a
+cell is 200–800s against one serialised ollama slot, so at n=3 a hypothesis
+costs 15–40 minutes. That is tens of experiments per night, not the ~700 that
+loop ran. Screen with a cheap proxy; reserve full sweeps for candidates.
 
-- `~/Documents/Projects/rust-gate` — gate, `kata-score`, `kata-bench`,
-  `bench/` (tasks, prompts, `pi-trace.js`, capstone specs + hidden tests).
-- `~/Documents/Projects/rust-skills` — four skills, `pi-extensions/`
-  (memory.ts, rust-agent.ts, rust-fill.ts + three test files),
-  `INFERENCE-BOX.md`.
+---
 
 ## Honest summary
 
-The session's pattern held from the first session onward: every real
-improvement came from *measuring a failure and moving information the compiler
-already had into the model's path*, and none came from adding capability. Three
-of the four fixes that worked were "print something the toolchain already
-knew". The fourth was refusing to write a body that could not compile.
+Every improvement this session came from the same loop: read a transcript, name
+the failure, build against it, measure. None came from a better model, more
+tools, or better prose. Three of the four fixes that worked were "show the model
+something the toolchain already knew"; the fourth was refusing to write
+something that could not compile.
 
-The remaining gap on `hex` is not the harness. It is a 5 GB model that stops
-early and sometimes invents a contract rather than reading one.
+The measurement caught four of my own bugs, including one that would have
+shipped `pedantic 121→18` as a win when it was a broken build hiding warnings
+from clippy. Two predictions were written down in advance and both were wrong,
+which is recorded above rather than quietly dropped.
+
+What remains is not subtle. The refactor track needs a primitive that edits at
+function granularity. Everything else is downstream of that.

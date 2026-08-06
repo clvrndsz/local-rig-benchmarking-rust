@@ -107,6 +107,30 @@ spanning multiple lines is not tracked — acceptable for a lint-grade check.
 benches, and a bench carrying `#![feature(test)]` fails the gate on stable even
 when the library under test is perfect.
 
+## rust-drive
+
+Fills a crate's `todo!()` functions by running **one pi session per function**
+rather than one per crate.
+
+```sh
+rust-drive --list                          # the work queue, no model involved
+rust-drive --model qwen3:8b --attempts 2    # drive it
+```
+
+The model is not asked to decide when the job is done, because measurement says
+it cannot: across five runs `qwen3:8b` called only `list_todos` and `fill_fn`
+(never `outline` or `rust_read`), and repeatedly stopped with work outstanding
+and context to spare. A fresh session per function resets context per unit,
+makes an early stop cost one function instead of the run, and bounds attempts.
+
+The best tree seen is snapshotted whenever the gate improves and restored at
+the end — one run peaked at 26 of 27 tests passing and then destroyed itself
+with a body truncated at the model's output limit. Ordering is: compiles, then
+tests passing, then fewer placeholders. `restored_from_snapshot` is reported,
+because a restored result is a different claim from an unaided one.
+
+Emits a JSON summary on stdout; per-unit transcripts land in `--out`.
+
 ## kata-score
 
 Sweeps a rust-katas checkout and tabulates the baseline any model has to beat.

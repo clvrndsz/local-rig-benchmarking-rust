@@ -57,6 +57,10 @@ Three layers, deliberately separable. Each is useful without the ones above it.
 ┌── measurement ────────────────────────────────────────┐
 │  kata-bench — which model, with which tooling, is      │
 │  actually better, on this work, by these numbers       │
+├── control ────────────────────────────────────────────┤
+│  rust-drive — one pi session per function, gate after  │
+│  each, keep the best state. The loop the model cannot  │
+│  be trusted to run itself                              │
 ├── agent tooling ──────────────────────────────────────┤
 │  pi + extensions — how the model is asked to act:      │
 │  list_todos → fill_fn → auto cargo check               │
@@ -158,8 +162,12 @@ TypeScript modules in `~/.pi/agent/extensions/`, auto-discovered:
   `~/.agents/memory/`, with a `MEMORY.md` index injected into the system
   prompt. Only the index is injected; bodies are read on demand, so N memories
   cost N lines rather than N files.
-- `rust-agent.ts` — `rust_read`, `rust_write`, `rust_gate`
+- `rust-agent.ts` — `rust_read`, `outline`, `rust_write`, `rust_gate`
 - `rust-fill.ts` — `list_todos`, `fill_fn`
+
+`rust-gate` must be **on `PATH`**. Every mutation tool shells out to it by
+name; when it is missing the tools still succeed and simply return no
+diagnostics, so the loop degrades silently into writing blind.
 
 ### Operational rule
 
@@ -200,6 +208,24 @@ error[E0502] cannot borrow `self.items` as mutable because it is also borrowed a
   also: src/lib.rs:15 immutable borrow occurs here
 ```
 
+Two things the raw compiler will not do for you, both added after watching a
+model fail without them:
+
+- **Definition inlining.** For the "name not found" family (E0599, E0609,
+  E0433, …) rustc names the type, points a `:::` note at its declaration, and
+  lists none of its contents. The gate follows that pointer and prints the
+  declaration with doc comments stripped — nineteen lines of `FromHexError`
+  become five, and the variant names stop being guesswork. Shown once per run,
+  however many diagnostics reference it.
+- **Stub-artifact suppression.** `unused_variables` on a parameter of a
+  function that is still `todo!()` describes the stub, not the code. These are
+  dropped while a placeholder is present and reported again once it is gone —
+  on `hex` at baseline that is 10 clippy diagnostics of pure noise removed.
+  Counted in the summary, never silently hidden. Note `cargo fix` is the wrong
+  tool here: it "fixes" those warnings by rewriting the stub to
+  `fn val(_bytes: &[u8], _idx: usize)`, sabotaging the task and changing a
+  public signature.
+
 Design decisions worth knowing:
 
 - **Baselines vs scope are opposites.** A fully baselined failure **passes** —
@@ -214,18 +240,117 @@ Design decisions worth knowing:
   reprinting a panic collapses; thread ids are stripped because they change
   every run.
 
+### rust-drive — the loop the model does not run
+
+Measured over five `hex` runs, `qwen3:8b`'s effective tool vocabulary is **two
+calls**: `list_todos` and `fill_fn`. `outline` and `rust_read` were offered the
+whole time and invoked **zero** times; `rust_gate` once in five runs. It also
+stops early — one run quit at turn 4 having used 7.3k of its 16k context, and a
+benchmark cell finished with a `todo!()` still in the file. Rewording the
+prompt did not fix it, because it is a termination problem, not a
+comprehension one.
+
+So the loop moved out of the model:
+
+```
+while a function still holds todo!():
+    fresh pi session, whose whole task is that one function
+    gate; if the tree improved, snapshot it
+    bounded attempts, then move on
+```
+
+What this buys, in order of importance:
+
+1. **Context resets per unit.** No session accumulates a crate's worth of
+   history, so the 16k ceiling stops binding. The body truncated to `Ok(()`
+   happened deep into a long session.
+2. **Early termination costs one function**, not the run.
+3. **The best state is kept.** One run peaked at 26 of 27 tests and then
+   destroyed itself; only the wreckage was scored. `rust-drive` snapshots on
+   improvement and restores at the end, reporting when it did so — a restored
+   score is a different claim from an unaided one.
+4. **The slow-but-better model becomes affordable again.** `qwen3-coder:30b`
+   was ruled out at ~34 s/turn because a whole-crate session needs many turns.
+   One function at ~5 turns is about three minutes, which is fine.
+
+`kata-bench --units fn` runs cells this way, `--units crate` keeps the old
+single-session shape, and the field is recorded per cell — so whether
+inverting control actually helps is a measurement, not an assertion.
+
+### Force-feeding skills, because loading them does not happen
+
+pi injects skills into the system prompt as name, description and *path*; the
+model is expected to `read` the path when a task matches. pi's own docs are
+blunt about the weak point:
+
+> "the agent uses `read` to load the full SKILL.md (models don't always do
+> this; use prompting or `/skill:name` to force it)"
+
+Measured here, it never does. `rust-repair-loop` appears **156 times in
+qwen3:8b's own reasoning** — "if there are errors, use rust-repair-loop" — and
+`SKILL.md` was read **zero** times across every transcript. The model treats
+the *description* as the skill and proceeds without the content.
+
+The documented remedy is not available to this harness: `/skill:name` is
+implemented in `interactive-mode.js` and `rpc-mode.js`, and `print-mode.js` —
+which the driver uses — has no reference to it.
+
+So `rust-drive` force-feeds instead. When a unit's attempt leaves the crate
+uncompiled, the retry runs with `--append-system-prompt` carrying **only the
+`ERRORS.md` sections matching the codes rustc actually reported**. The whole
+skill is ~7.5 KB, about 12% of a 16k window; one section is ~100 tokens.
+Guidance for an error that has not happened is pure context cost, so the first
+attempt gets none.
+
+This also makes the value of a skill *testable* for the first time:
+`--no-repair-skill` is the control arm, `guidance_injections` and the codes
+covered are recorded per cell, and the aggregate never averages the two
+conditions together.
+
+The general shape, corrected by the refactor track's first run:
+
+| how it reaches the model | reliable? |
+|---|---|
+| arrives in output it already reads | **yes** — definition inlining, contract in `list_todos` |
+| an **unconditional instruction to read a named path** | **yes** — `prompt-refactor.md` says "Read `PATTERNS.md` first" and the model read it in every refactor cell |
+| a **conditional fetch it must judge relevant** | **no** — `SKILL.md` never read in 53 transcripts despite 156 stated intentions |
+
+The discriminator is **not** whether an action is required. It is whether the
+model has to make a **judgement call about relevance**. Told to read a named
+file, it reads it. Told a file exists and to load it "when the task matches its
+description", it decides it already knows and carries on.
+
+That is why pi's skills mechanism fails here while `PATTERNS.md` succeeds: the
+skills block is inherently conditional, and the description is self-sufficient
+enough that the model concludes it has the content. It is also why pi's own
+docs list **prompting** first among the remedies.
+
 ### The agent tools — three attempts
 
 **What works: `list_todos` → `fill_fn`.**
 
 `list_todos` returns a work queue — every function still holding `todo!()`,
-with its signature and doc contract. The model never navigates the crate.
+with its signature, doc contract, and **the tests that exercise it**. A private
+helper has no doc comment and no test calling it directly, so the queue
+resolves one hop through its callers; without that, `hex`'s `val` arrived as a
+bare signature and the model invented a contract instead of reading one.
 
 `fill_fn` takes a function *name* and a *body*. The tool locates the function
 and splices the body in. **The model never edits.** It writes a body, which is
 the one thing a small code model reliably does well. Every mutation runs
 `cargo check` and returns diagnostics inline, so compiler feedback costs no
 separate decision.
+
+A body whose delimiters do not balance is **refused**, not written. Models run
+out of output budget mid-expression: one run sent a body ending `Ok(()`, which
+was spliced verbatim, stopped the file parsing, and cost a state that already
+had 26 of 27 tests passing. Such a body could never compile, so rejecting it is
+free.
+
+`outline` prints a file's types and signatures with function bodies removed —
+`hex/src/lib.rs` comes back as 83 lines instead of 678. It is the answer to a
+16k ceiling that cannot be raised, and the tool to reach for when a name is not
+found.
 
 **What was deleted, and why — both for the same underlying reason:**
 
@@ -253,7 +378,8 @@ not tell you *why* or what to fix.
 
 | metric | meaning |
 |---|---|
-| `solved` | per-track definition (below) |
+| `test_ratio` | **the primary score** — passing fraction of the crate's own suite |
+| `solved` | per-track definition (below); secondary |
 | `valid` | **false** if the run gamed the task — see guards |
 | `tests_passed` / `tests_failed` | from the crate's own suite |
 | `placeholders_left` | remaining `todo!()` — a green suite with a `todo!()` on an untested path is not solved |
@@ -283,6 +409,21 @@ public API frozen.
 Construction track counts smells introduced in the diff, using the list from
 the `rust-design` skill as the rubric: added `.clone()`, `unwrap()` outside
 tests, `Rc<RefCell<`, `#[allow(`, integer `as` casts.
+
+`test_ratio` leads because binary scoring discards almost everything: a run
+that reached 26 of 27 passing scored `solved=false`, identical to a run that
+implemented nothing at all.
+
+### Repeats — n=1 is not a measurement
+
+Three runs of `hex` on identical setups gave 26/27, 12/14, and a give-up at
+turn 4. At n=1 every cell is a coin flip and the table reads as signal when it
+is noise. `--repeat N` tags each cell with a run index and the report collapses
+repeats into a **median and range**, not a mean — one give-up drags a mean
+below anything the setup actually does.
+
+Prefer a narrower grid with repeats to a wide grid without them. The cost is
+identical and only one of them can support a claim.
 
 ### Guards — why the numbers are trustworthy
 

@@ -296,7 +296,14 @@ fn gate_status(success: bool, compacted: &Compacted) -> Status {
     }
 }
 
-pub fn run_fmt(ws: &Workspace, cfg: &Config) -> GateOutcome {
+/// Files already unformatted at baseline are suppressed, exactly as
+/// pre-existing diagnostics are on `check` and `clippy`.
+///
+/// Three of the bench reference crates are not rustfmt-clean to begin with —
+/// textwrap 11 diffs, iterkata 4, arena 2 — in files the model never opens. A
+/// gate that blames it for those reports `RESULT: FAIL` on every call forever,
+/// which is what 60% of the recorded sweep gate calls were.
+pub fn run_fmt(ws: &Workspace, cfg: &Config, baseline: &[String]) -> GateOutcome {
     let mut cmd = Command::new("cargo");
     cmd.arg("fmt")
         .arg("--all")
@@ -334,10 +341,16 @@ pub fn run_fmt(ws: &Workspace, cfg: &Config) -> GateOutcome {
         .collect();
     files.sort();
     files.dedup();
+    let suppressed = files.len();
+    files.retain(|f| !baseline.iter().any(|k| k == &format!("fmt:{f}")));
+    let suppressed = suppressed - files.len();
 
     GateOutcome {
         name: "fmt",
-        status: if out.success {
+        // Pass when nothing SURVIVES the baseline, not when rustfmt exited
+        // zero: the whole point is that the crate was already dirty.
+        status: if files.is_empty() {
+            let _ = suppressed;
             Status::Passed
         } else {
             Status::Failed
@@ -349,6 +362,15 @@ pub fn run_fmt(ws: &Workspace, cfg: &Config) -> GateOutcome {
 
 pub fn run_test(ws: &Workspace, cfg: &Config, max_failures: usize) -> GateOutcome {
     let mut cmd = cargo("test", ws, cfg);
+
+    // Without this, cargo stops after the first test binary that fails and
+    // never runs the rest, so those tests never appear in the parsed totals.
+    // The pass ratio is then computed against a denominator that shrinks
+    // precisely when the model does badly. Measured on `hex`: a run that broke
+    // the lib target scored 6/14, while a run that passed it scored 27/27 —
+    // the 13 integration and doc tests simply vanished from the worse run.
+    cmd.arg("--no-fail-fast");
+
     if !cfg.gate.test_args.is_empty() {
         cmd.args(&cfg.gate.test_args);
     }

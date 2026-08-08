@@ -1,0 +1,20 @@
+diff --git a/src/ex07_bigrams_struct.rs b/src/ex07_bigrams_struct.rs
+index e014a5e..2725b14 100644
+--- a/src/ex07_bigrams_struct.rs
++++ b/src/ex07_bigrams_struct.rs
+@@ -21,11 +21,11 @@ pub fn bigrams(s: &str) -> Bigrams<'_> {
+ impl Iterator for Bigrams<'_> {
+     type Item = (char, char);
+ 
++    #[allow(unused_variables, unused_mut)]
+     fn next(&mut self) -> Option<(char, char)> {
+-        let left = self.prev?;
+-        let right = self.chars.next()?;
+-        self.prev = Some(right);
+-        Some((left, right))
++        todo!()
++
++
+     }
+ }
+ 

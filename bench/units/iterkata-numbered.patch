@@ -1,0 +1,20 @@
+diff --git a/src/ex02_drive.rs b/src/ex02_drive.rs
+index 95189d8..ca6da95 100644
+--- a/src/ex02_drive.rs
++++ b/src/ex02_drive.rs
+@@ -1,11 +1,11 @@
+ //! ex02 — let a consumer drive the cursor: `map` + `collect`.
+ 
+ /// Number every line, output 1-based: "1: <line>", "2: <line>", ...
++#[allow(unused_variables, unused_mut)]
+ pub fn numbered(s: &str) -> Vec<String> {
+-    s.lines()
+-        .enumerate()
+-        .map(|(i, line)| format!("{}: {line}", i + 1))
+-        .collect()
++    todo!()
++
++
+ }
+ 
+ /// Uppercase every char and collect the result into one String.

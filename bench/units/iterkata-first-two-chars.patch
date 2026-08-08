@@ -1,0 +1,16 @@
+diff --git a/src/ex01_pull.rs b/src/ex01_pull.rs
+index e9478ca..752dc15 100644
+--- a/src/ex01_pull.rs
++++ b/src/ex01_pull.rs
+@@ -8,9 +8,9 @@ pub fn second_line(s: &str) -> Option<&str> {
+ }
+ 
+ /// Return the first two chars of `s` (either may be missing). No loops — only `.next()`.
++#[allow(unused_variables, unused_mut)]
+ pub fn first_two_chars(s: &str) -> (Option<char>, Option<char>) {
+-    let mut chars = s.chars();
+-    (chars.next(), chars.next())
++    todo!()
+ }
+ 
+ #[cfg(test)]

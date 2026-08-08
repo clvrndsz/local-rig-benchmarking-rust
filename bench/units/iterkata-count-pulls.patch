@@ -1,0 +1,20 @@
+diff --git a/src/ex04_laziness.rs b/src/ex04_laziness.rs
+index c577291..d8495dc 100644
+--- a/src/ex04_laziness.rs
++++ b/src/ex04_laziness.rs
+@@ -7,11 +7,11 @@ pub fn build_pipeline(nums: Vec<i64>) -> impl Iterator<Item = i64> {
+ 
+ /// Collect the first two elements, counting how many were PULLED through the pipe
+ /// (bump `*pulled` once per element that flows past, via `.inspect(...)`).
++#[allow(unused_variables, unused_mut)]
+ pub fn count_pulls(nums: Vec<i64>, pulled: &mut usize) -> Vec<i64> {
+-    nums.into_iter()
+-        .inspect(|_| *pulled += 1)
+-        .take(2)
+-        .collect()
++    todo!()
++
++
+ }
+ 
+ #[cfg(test)]

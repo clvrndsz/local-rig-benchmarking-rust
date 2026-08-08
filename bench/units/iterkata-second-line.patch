@@ -1,0 +1,18 @@
+diff --git a/src/ex01_pull.rs b/src/ex01_pull.rs
+index e9478ca..e1f5ac5 100644
+--- a/src/ex01_pull.rs
++++ b/src/ex01_pull.rs
+@@ -1,10 +1,10 @@
+ //! ex01 — iterators are cursors: you advance them by hand with `.next()`.
+ 
+ /// Return the second line of `s`, if there is one. No loops — only `.next()`.
++#[allow(unused_variables, unused_mut)]
+ pub fn second_line(s: &str) -> Option<&str> {
+-    let mut lines = s.lines();
+-    lines.next();
+-    lines.next()
++    todo!()
++
+ }
+ 
+ /// Return the first two chars of `s` (either may be missing). No loops — only `.next()`.

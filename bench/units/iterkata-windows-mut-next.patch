@@ -1,0 +1,24 @@
+diff --git a/src/ex10_lending.rs b/src/ex10_lending.rs
+index 562d13a..afb0660 100644
+--- a/src/ex10_lending.rs
++++ b/src/ex10_lending.rs
+@@ -43,13 +43,13 @@ impl LendingIterator for WindowsMut<'_> {
+     where
+         Self: 'a;
+ 
++    #[allow(unused_variables, unused_mut)]
+     fn next(&mut self) -> Option<&mut [i64]> {
+-        // get_mut with a range: None once the window would run off the end.
+-        // The magic is the reborrow: the returned &mut borrows from *self*,
+-        // pinning self (and thus the previous window) until the caller drops it.
+-        let window = self.slice.get_mut(self.pos..self.pos + self.size)?;
+-        self.pos += 1;
+-        Some(window)
++        todo!()
++
++
++
++
+     }
+ }
+ 

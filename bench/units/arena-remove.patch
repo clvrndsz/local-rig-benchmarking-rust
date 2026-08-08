@@ -1,0 +1,48 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 82a776b..5a59493 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -159,26 +159,26 @@ impl<T> Arena<T> {
+     }
+ 
+     /// Removes and returns the value, invalidating every handle to that slot.
++    #[allow(unused_variables, unused_mut)]
+     pub fn remove(&mut self, handle: Handle<T>) -> Option<T> {
+-        let slot = self.slots.get_mut(handle.index as usize)?;
+-        if slot.generation != handle.generation {
+-            return None;
+-        }
+-        let value = slot.value.take()?;
++        todo!()
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+ 
+-        // Bumping on removal is what makes the stale handle fail. A slot whose
+-        // generation saturates is retired rather than reused, so a wrapped
+-        // counter can never make an old handle valid again.
+-        match slot.generation.checked_add(1) {
+-            Some(next) => {
+-                slot.generation = next;
+-                self.free.push(handle.index);
+-            }
+-            None => slot.generation = u32::MAX,
+-        }
+ 
+-        self.len -= 1;
+-        Some(value)
+     }
+ 
+     /// Removes every value, invalidating all outstanding handles.

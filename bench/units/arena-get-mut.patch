@@ -1,0 +1,22 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 82a776b..6134b0d 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -150,12 +150,12 @@ impl<T> Arena<T> {
+     }
+ 
+     /// Mutably borrows the value `handle` refers to.
++    #[allow(unused_variables, unused_mut)]
+     pub fn get_mut(&mut self, handle: Handle<T>) -> Option<&mut T> {
+-        let slot = self.slots.get_mut(handle.index as usize)?;
+-        if slot.generation != handle.generation {
+-            return None;
+-        }
+-        slot.value.as_mut()
++        todo!()
++
++
++
+     }
+ 
+     /// Removes and returns the value, invalidating every handle to that slot.

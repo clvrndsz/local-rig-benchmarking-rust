@@ -58,16 +58,7 @@ fn status_word(s: Status) -> &'static str {
 }
 
 fn render_model(gates: &[GateOutcome], verbose: bool) -> String {
-    let mut out = String::new();
-
-    if verbose {
-        let line = gates
-            .iter()
-            .map(|g| format!("{} {}", g.name, status_word(g.status)))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let _ = writeln!(out, "{line}\n");
-    }
+    let mut body = String::new();
 
     for gate in gates {
         // Passing gates get one line; there is nothing to act on.
@@ -81,8 +72,7 @@ fn render_model(gates: &[GateOutcome], verbose: bool) -> String {
                     }
                     _ => String::new(),
                 };
-                let _ = writeln!(
-                    out,
+                let _ = writeln!(body,
                     "GATE {} ok ({}ms){}",
                     gate.name, gate.duration_ms, note
                 );
@@ -93,8 +83,7 @@ fn render_model(gates: &[GateOutcome], verbose: bool) -> String {
             continue;
         }
 
-        let _ = writeln!(
-            out,
+        let _ = writeln!(body,
             "GATE {} {} ({}ms)",
             gate.name,
             status_word(gate.status),
@@ -102,20 +91,68 @@ fn render_model(gates: &[GateOutcome], verbose: bool) -> String {
         );
 
         match &gate.detail {
-            Detail::Diagnostics(c) => render_diagnostics(&mut out, c),
-            Detail::Tests(t) => render_tests(&mut out, t),
-            Detail::Fmt { files } => render_fmt(&mut out, files),
-            Detail::Policy { violations } => render_policy(&mut out, violations),
+            Detail::Diagnostics(c) => render_diagnostics(&mut body, c),
+            Detail::Tests(t) => render_tests(&mut body, t),
+            Detail::Fmt { files } => render_fmt(&mut body, files),
+            Detail::Policy { violations } => render_policy(&mut body, violations),
             Detail::Error { message } => {
-                let _ = writeln!(out, "  {message}");
+                let _ = writeln!(body, "  {message}");
             }
         }
-        out.push('\n');
+        body.push('\n');
     }
 
-    if out.is_empty() {
-        out.push_str("all gates passed\n");
+    // The status of EVERY gate, always, and this is the whole point of the
+    // format. A passing gate prints nothing below, so when only `fmt` failed
+    // the model received a bare `RESULT: FAIL` and could not tell a wrong
+    // answer from a stray trailing space. Measured across every recorded gate
+    // call in the sweep: 431 of 719 (60%) were crates whose tests all passed,
+    // reported as failures with no way to see that. One cell spent three
+    // attempts re-sending a correct `hex-val` body on the strength of it.
+    //
+    // The prompt tells the model it is done "when rust_gate reports the test
+    // gate passing" — a line that previously appeared only when fmt and clippy
+    // passed too. This makes the stated success condition observable.
+    let mut out = String::new();
+    let summary = gates
+        .iter()
+        .map(|g| match (&g.detail, g.status) {
+            (Detail::Tests(t), Status::Passed) => {
+                format!("{} ok ({} passed)", g.name, t.passed)
+            }
+            _ => format!("{} {}", g.name, status_word(g.status)),
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    let _ = writeln!(out, "gates: {summary}\n");
+
+    if body.is_empty() {
+        // "all gates passed" was a lie at the fast tier, and it cost real
+        // measurements. `fill_fn` gates at --tier fast, which is `cargo check`
+        // only, and printed that sentence on success. qwen3:8b read it and
+        // reported "rust_gate confirmed the implementation passes all tests"
+        // without ever having called rust_gate — correctly, given what it was
+        // told. 18 of its 34 unsolved ladder cells ended that way.
+        //
+        // The tier is not plumbed down here, but the gates that ran are, so the
+        // absence of a test gate is the honest signal.
+        if gates.iter().any(|g| g.name == "test") {
+            out.push_str("all gates passed\n");
+        } else {
+            let ran = gates
+                .iter()
+                .map(|g| g.name)
+                .collect::<Vec<_>>()
+                .join(", ");
+            let _ = writeln!(
+                out,
+                "{ran} passed. TESTS WERE NOT RUN — this does not mean the code is \
+                 correct, only that it compiles. Run rust_gate with tier=full to \
+                 check behaviour against the tests."
+            );
+        }
     } else {
+        out.push_str(&body);
         let _ = writeln!(
             out,
             "RESULT: {}",

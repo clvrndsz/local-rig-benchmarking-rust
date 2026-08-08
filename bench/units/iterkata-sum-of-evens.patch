@@ -1,0 +1,15 @@
+diff --git a/src/ex03_chain.rs b/src/ex03_chain.rs
+index 5f657c9..420560e 100644
+--- a/src/ex03_chain.rs
++++ b/src/ex03_chain.rs
+@@ -1,8 +1,9 @@
+ //! ex03 — adapter vocabulary: filter, sum, max_by_key. And the first `&&item`.
+ 
+ /// Sum of the even numbers in the slice.
++#[allow(unused_variables, unused_mut)]
+ pub fn sum_of_evens(nums: &[i64]) -> i64 {
+-    nums.iter().filter(|&&n| n % 2 == 0).sum()
++    todo!()
+ }
+ 
+ /// The longest word (whitespace-separated). Ties go to the LAST longest.

@@ -4,3 +4,15 @@ bench/results/*.jsonl
 # Per-unit transcripts from rust-drive. Compacted after each session, but still
 # bulky and reproducible — the scored results are the .json/.md files.
 bench/results/drive-*/
+
+# Transcripts anywhere under results/, not just at its top level. The old
+# `bench/results/*.jsonl` missed `bench/results/ladder/*.jsonl` (48 MB) and
+# `bench/results/retry/*.jsonl` — 964 files a careless `git add -A` would commit.
+bench/results/**/*.jsonl
+
+# Best-so-far snapshots: a full crate copy per chain, reproducible from the
+# scored .json beside them.
+bench/results/**/best-*/
+
+# Per-cell gate baselines, written into the working crate at reset.
+.rg-baseline.json

@@ -1,0 +1,40 @@
+diff --git a/src/ex08_adapter.rs b/src/ex08_adapter.rs
+index bdc9abb..f0076e8 100644
+--- a/src/ex08_adapter.rs
++++ b/src/ex08_adapter.rs
+@@ -18,21 +18,21 @@ where
+ {
+     type Item = (I::Item, usize);
+ 
++    #[allow(unused_variables, unused_mut)]
+     fn next(&mut self) -> Option<(I::Item, usize)> {
+-        // Start of a run: either the parked item from last time, or a fresh pull.
+-        let current = self.pending.take().or_else(|| self.inner.next())?;
+-        let mut count = 1;
+-        loop {
+-            match self.inner.next() {
+-                Some(item) if item == current => count += 1,
+-                other => {
+-                    // `other` is None (inner ran dry) or Some(start of the next run).
+-                    // Park it either way and close out this run.
+-                    self.pending = other;
+-                    return Some((current, count));
+-                }
+-            }
+-        }
++        todo!()
++
++
++
++
++
++
++
++
++
++
++
++
+     }
+ }
+ 

@@ -1,0 +1,571 @@
+{
+  "rescored_at": "2026-08-08T09:38:35.512Z",
+  "source": "BASELINE-frozen.json",
+  "note": "Same runs as BASELINE-frozen.json, re-scored with line-number-insensitive doc-test matching (test-names.mjs::tallyAttributed). No cell was re-run. The frozen file is unchanged and remains the raw record.",
+  "corrected_cells": 11,
+  "corrections": [
+    {
+      "model": "qwen3:8b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 1,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "qwen3:8b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 2,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "qwen3:8b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 3,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "qwen3-coder:30b",
+      "mode": "insitu",
+      "unit": "hex-val",
+      "rep": 1,
+      "was": "8/11",
+      "renamed": [
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ]
+    },
+    {
+      "model": "qwen3-coder:30b",
+      "mode": "insitu",
+      "unit": "hex-val",
+      "rep": 3,
+      "was": "8/11",
+      "renamed": [
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ]
+    },
+    {
+      "model": "qwen3-coder:30b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 1,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "qwen3-coder:30b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 2,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "qwen3-coder:30b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 3,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    },
+    {
+      "model": "gpt-oss:20b",
+      "mode": "insitu",
+      "unit": "hex-val",
+      "rep": 2,
+      "was": "8/11",
+      "renamed": [
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ]
+    },
+    {
+      "model": "gpt-oss:20b",
+      "mode": "insitu",
+      "unit": "hex-val",
+      "rep": 3,
+      "was": "8/11",
+      "renamed": [
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ]
+    },
+    {
+      "model": "gpt-oss:20b",
+      "mode": "insitu",
+      "unit": "ordered-float-notnan-new",
+      "rep": 2,
+      "was": "27/28",
+      "renamed": [
+        "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+      ]
+    }
+  ],
+  "models": {
+    "qwen3:8b": {
+      "insitu": "31/60",
+      "cold": "25/33",
+      "units": {
+        "iterkata-second-line": {
+          "lines": 3,
+          "reps": 3,
+          "solved": 1,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-first-two-chars": {
+          "lines": 2,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-sum-of-evens": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-numbered": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 2,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-longest-word": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "textwrap-dedent": {
+          "lines": 48,
+          "reps": 3,
+          "solved": 0,
+          "best": 8,
+          "total": 15
+        },
+        "iterkata-parse-all": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 1,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-count-pulls": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 3,
+          "total": 3
+        },
+        "hex-val": {
+          "lines": 21,
+          "reps": 3,
+          "solved": 0,
+          "best": 0,
+          "total": 11
+        },
+        "semver-numeric-identifier": {
+          "lines": 25,
+          "reps": 3,
+          "solved": 0,
+          "best": 2,
+          "total": 32
+        },
+        "ordered-float-notnan-new": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 28,
+          "total": 28,
+          "rescored_from": 0
+        },
+        "iterkata-countdown-next": {
+          "lines": 7,
+          "reps": 3,
+          "solved": 3,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-bigrams-next": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 7,
+          "total": 7
+        },
+        "heck-transform": {
+          "lines": 78,
+          "reps": 3,
+          "solved": 0,
+          "best": 78,
+          "total": 128
+        },
+        "glob-matches-from": {
+          "lines": 73,
+          "reps": 3,
+          "solved": 0,
+          "best": 5,
+          "total": 15
+        },
+        "arena-remove": {
+          "lines": 17,
+          "reps": 3,
+          "solved": 1,
+          "best": 11,
+          "total": 11
+        },
+        "arena-get-mut": {
+          "lines": 5,
+          "reps": 3,
+          "solved": 2,
+          "best": 2,
+          "total": 2
+        },
+        "iterkata-dedup-count-next": {
+          "lines": 14,
+          "reps": 3,
+          "solved": 1,
+          "best": 7,
+          "total": 7
+        },
+        "rctree-append": {
+          "lines": 24,
+          "reps": 3,
+          "solved": 0,
+          "best": 0,
+          "total": 9
+        },
+        "iterkata-windows-mut-next": {
+          "lines": 6,
+          "reps": 3,
+          "solved": 2,
+          "best": 6,
+          "total": 6
+        }
+      }
+    },
+    "qwen3-coder:30b": {
+      "insitu": "45/60",
+      "cold": "33/33",
+      "units": {
+        "iterkata-second-line": {
+          "lines": 3,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-first-two-chars": {
+          "lines": 2,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-sum-of-evens": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-numbered": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-longest-word": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "textwrap-dedent": {
+          "lines": 48,
+          "reps": 3,
+          "solved": 0,
+          "best": 8,
+          "total": 15
+        },
+        "iterkata-parse-all": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 1,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-count-pulls": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 3,
+          "total": 3
+        },
+        "hex-val": {
+          "lines": 21,
+          "reps": 3,
+          "solved": 3,
+          "best": 11,
+          "total": 11,
+          "rescored_from": 1
+        },
+        "semver-numeric-identifier": {
+          "lines": 25,
+          "reps": 3,
+          "solved": 1,
+          "best": 32,
+          "total": 32
+        },
+        "ordered-float-notnan-new": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 28,
+          "total": 28,
+          "rescored_from": 0
+        },
+        "iterkata-countdown-next": {
+          "lines": 7,
+          "reps": 3,
+          "solved": 3,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-bigrams-next": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 7,
+          "total": 7
+        },
+        "heck-transform": {
+          "lines": 78,
+          "reps": 3,
+          "solved": 0,
+          "best": 67,
+          "total": 128
+        },
+        "glob-matches-from": {
+          "lines": 73,
+          "reps": 3,
+          "solved": 0,
+          "best": 12,
+          "total": 15
+        },
+        "arena-remove": {
+          "lines": 17,
+          "reps": 3,
+          "solved": 3,
+          "best": 11,
+          "total": 11
+        },
+        "arena-get-mut": {
+          "lines": 5,
+          "reps": 3,
+          "solved": 3,
+          "best": 2,
+          "total": 2
+        },
+        "iterkata-dedup-count-next": {
+          "lines": 14,
+          "reps": 3,
+          "solved": 3,
+          "best": 7,
+          "total": 7
+        },
+        "rctree-append": {
+          "lines": 24,
+          "reps": 3,
+          "solved": 1,
+          "best": 9,
+          "total": 9
+        },
+        "iterkata-windows-mut-next": {
+          "lines": 6,
+          "reps": 3,
+          "solved": 3,
+          "best": 6,
+          "total": 6
+        }
+      }
+    },
+    "gpt-oss:20b": {
+      "insitu": "47/60",
+      "cold": "33/33",
+      "units": {
+        "iterkata-second-line": {
+          "lines": 3,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-first-two-chars": {
+          "lines": 2,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-sum-of-evens": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-numbered": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "iterkata-longest-word": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 4,
+          "total": 4
+        },
+        "textwrap-dedent": {
+          "lines": 48,
+          "reps": 3,
+          "solved": 3,
+          "best": 15,
+          "total": 15
+        },
+        "iterkata-parse-all": {
+          "lines": 1,
+          "reps": 3,
+          "solved": 3,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-count-pulls": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 3,
+          "total": 3
+        },
+        "hex-val": {
+          "lines": 21,
+          "reps": 3,
+          "solved": 2,
+          "best": 11,
+          "total": 11,
+          "rescored_from": 0
+        },
+        "semver-numeric-identifier": {
+          "lines": 25,
+          "reps": 3,
+          "solved": 3,
+          "best": 32,
+          "total": 32
+        },
+        "ordered-float-notnan-new": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 1,
+          "best": 28,
+          "total": 28,
+          "rescored_from": 0
+        },
+        "iterkata-countdown-next": {
+          "lines": 7,
+          "reps": 3,
+          "solved": 3,
+          "best": 6,
+          "total": 6
+        },
+        "iterkata-bigrams-next": {
+          "lines": 4,
+          "reps": 3,
+          "solved": 3,
+          "best": 7,
+          "total": 7
+        },
+        "heck-transform": {
+          "lines": 78,
+          "reps": 3,
+          "solved": 0,
+          "best": 122,
+          "total": 128
+        },
+        "glob-matches-from": {
+          "lines": 73,
+          "reps": 3,
+          "solved": 0,
+          "best": 0,
+          "total": 15
+        },
+        "arena-remove": {
+          "lines": 17,
+          "reps": 3,
+          "solved": 3,
+          "best": 11,
+          "total": 11
+        },
+        "arena-get-mut": {
+          "lines": 5,
+          "reps": 3,
+          "solved": 2,
+          "best": 2,
+          "total": 2
+        },
+        "iterkata-dedup-count-next": {
+          "lines": 14,
+          "reps": 3,
+          "solved": 2,
+          "best": 7,
+          "total": 7
+        },
+        "rctree-append": {
+          "lines": 24,
+          "reps": 3,
+          "solved": 3,
+          "best": 9,
+          "total": 9
+        },
+        "iterkata-windows-mut-next": {
+          "lines": 6,
+          "reps": 3,
+          "solved": 1,
+          "best": 6,
+          "total": 6
+        }
+      }
+    }
+  }
+}

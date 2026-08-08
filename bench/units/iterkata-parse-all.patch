@@ -1,0 +1,15 @@
+diff --git a/src/ex05_result.rs b/src/ex05_result.rs
+index f0deb82..ea8962e 100644
+--- a/src/ex05_result.rs
++++ b/src/ex05_result.rs
+@@ -3,8 +3,9 @@
+ 
+ /// Parse every line as an i64. All good → Ok(all values). Any bad line →
+ /// Err(the FIRST parse error), and no line after it is even looked at.
++#[allow(unused_variables, unused_mut)]
+ pub fn parse_all(lines: &str) -> Result<Vec<i64>, std::num::ParseIntError> {
+-    lines.lines().map(|line| line.parse::<i64>()).collect()
++    todo!()
+ }
+ 
+ #[cfg(test)]

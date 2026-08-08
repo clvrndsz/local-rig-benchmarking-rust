@@ -1,0 +1,145 @@
+{
+  "iterkata-second-line": {
+    "dir": "cold/iterkata-second-line",
+    "attributed": [
+      "src/lib.rs::tests::empty_input_has_no_lines_at_all",
+      "src/lib.rs::tests::one_line_has_no_second",
+      "src/lib.rs::tests::second_line_may_be_empty_string",
+      "src/lib.rs::tests::second_of_three_lines"
+    ],
+    "lines_insitu": 64,
+    "tests_insitu": 70,
+    "tests_cold": 8
+  },
+  "iterkata-first-two-chars": {
+    "dir": "cold/iterkata-first-two-chars",
+    "attributed": [
+      "src/lib.rs::tests::chars_means_unicode_chars_not_bytes",
+      "src/lib.rs::tests::empty_string_is_empty_from_the_start",
+      "src/lib.rs::tests::one_char_then_the_tank_is_empty",
+      "src/lib.rs::tests::two_chars_from_a_word"
+    ],
+    "lines_insitu": 64,
+    "tests_insitu": 70,
+    "tests_cold": 8
+  },
+  "iterkata-sum-of-evens": {
+    "dir": "cold/iterkata-sum-of-evens",
+    "attributed": [
+      "src/lib.rs::tests::all_odd_is_zero",
+      "src/lib.rs::tests::empty_slice_sums_to_zero",
+      "src/lib.rs::tests::negative_evens_count_too",
+      "src/lib.rs::tests::sums_only_the_evens"
+    ],
+    "lines_insitu": 61,
+    "tests_insitu": 70,
+    "tests_cold": 8
+  },
+  "iterkata-numbered": {
+    "dir": "cold/iterkata-numbered",
+    "attributed": [
+      "src/lib.rs::tests::blank_lines_are_still_lines",
+      "src/lib.rs::tests::empty_input_gives_empty_vec",
+      "src/lib.rs::tests::numbers_are_one_based",
+      "src/lib.rs::tests::single_line"
+    ],
+    "lines_insitu": 62,
+    "tests_insitu": 70,
+    "tests_cold": 8
+  },
+  "iterkata-longest-word": {
+    "dir": "cold/iterkata-longest-word",
+    "attributed": [
+      "src/lib.rs::tests::no_words_means_none",
+      "src/lib.rs::tests::picks_the_longest_word",
+      "src/lib.rs::tests::result_borrows_from_the_input",
+      "src/lib.rs::tests::ties_go_to_the_last_max"
+    ],
+    "lines_insitu": 61,
+    "tests_insitu": 70,
+    "tests_cold": 8
+  },
+  "iterkata-parse-all": {
+    "dir": "cold/iterkata-parse-all",
+    "attributed": [
+      "src/lib.rs::tests::all_good_lines_collect_into_ok_vec",
+      "src/lib.rs::tests::empty_input_is_ok_and_empty",
+      "src/lib.rs::tests::negatives_parse_fine",
+      "src/lib.rs::tests::one_poisoned_line_fails_the_whole_batch",
+      "src/lib.rs::tests::parse_is_strict_about_whitespace",
+      "src/lib.rs::tests::the_first_error_wins"
+    ],
+    "lines_insitu": 50,
+    "tests_insitu": 70,
+    "tests_cold": 6
+  },
+  "iterkata-count-pulls": {
+    "dir": "cold/iterkata-count-pulls",
+    "attributed": [
+      "src/lib.rs::tests::empty_input_pulls_nothing",
+      "src/lib.rs::tests::shorter_input_pulls_everything_there_is",
+      "src/lib.rs::tests::take_short_circuits_only_two_elements_ever_move"
+    ],
+    "lines_insitu": 68,
+    "tests_insitu": 70,
+    "tests_cold": 6
+  },
+  "iterkata-countdown-next": {
+    "dir": "cold/iterkata-countdown-next",
+    "attributed": [
+      "src/lib.rs::tests::a_for_loop_is_just_repeated_next_calls",
+      "src/lib.rs::tests::countdown_from_one_yields_just_one",
+      "src/lib.rs::tests::countdown_from_zero_is_born_empty",
+      "src/lib.rs::tests::counts_down_to_one_not_zero",
+      "src/lib.rs::tests::every_iterator_method_works_on_yours_for_free",
+      "src/lib.rs::tests::stays_none_after_exhaustion"
+    ],
+    "lines_insitu": 77,
+    "tests_insitu": 70,
+    "tests_cold": 6
+  },
+  "iterkata-bigrams-next": {
+    "dir": "cold/iterkata-bigrams-next",
+    "attributed": [
+      "src/lib.rs::tests::a_double_letter_is_a_valid_pair",
+      "src/lib.rs::tests::adjacent_pairs_overlap",
+      "src/lib.rs::tests::agrees_with_your_old_one_liner",
+      "src/lib.rs::tests::empty_string_has_no_pairs",
+      "src/lib.rs::tests::single_char_has_no_pairs_either",
+      "src/lib.rs::tests::the_struct_borrows_so_the_string_must_outlive_it",
+      "src/lib.rs::tests::walks_chars_not_bytes"
+    ],
+    "lines_insitu": 82,
+    "tests_insitu": 70,
+    "tests_cold": 7
+  },
+  "iterkata-dedup-count-next": {
+    "dir": "cold/iterkata-dedup-count-next",
+    "attributed": [
+      "src/lib.rs::tests::counts_consecutive_runs",
+      "src/lib.rs::tests::dedup_is_consecutive_only_not_global",
+      "src/lib.rs::tests::empty_input_yields_nothing",
+      "src/lib.rs::tests::generic_means_it_works_on_numbers_too",
+      "src/lib.rs::tests::it_appears_on_any_iterator_even_mid_chain",
+      "src/lib.rs::tests::no_repeats_means_all_runs_of_one",
+      "src/lib.rs::tests::one_long_run"
+    ],
+    "lines_insitu": 105,
+    "tests_insitu": 70,
+    "tests_cold": 7
+  },
+  "iterkata-windows-mut-next": {
+    "dir": "cold/iterkata-windows-mut-next",
+    "attributed": [
+      "src/lib.rs::tests::empty_slice_lends_nothing",
+      "src/lib.rs::tests::lends_every_overlapping_window",
+      "src/lib.rs::tests::mutations_through_windows_stick_and_compound",
+      "src/lib.rs::tests::width_one_windows_touch_every_element",
+      "src/lib.rs::tests::window_as_wide_as_the_slice",
+      "src/lib.rs::tests::window_wider_than_the_slice_lends_nothing"
+    ],
+    "lines_insitu": 122,
+    "tests_insitu": 70,
+    "tests_cold": 7
+  }
+}

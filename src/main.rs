@@ -158,7 +158,7 @@ fn run_gates(
         outcomes.push(gates::run_policy(ws, cfg));
     }
     if full && !cli.no_fmt {
-        outcomes.push(gates::run_fmt(ws, cfg));
+        outcomes.push(gates::run_fmt(ws, cfg, baseline));
     }
 
     let check = gates::run_check(ws, cfg, baseline, cli.context_lines, cli.max_diagnostics);
@@ -270,6 +270,10 @@ fn write_baseline(ws: &gates::Workspace, cfg: &Config, path: &Path) -> Result<us
         if let Detail::Diagnostics(c) = outcome.detail {
             keys.extend(c.diagnostics.into_iter().map(|d| d.baseline_key));
         }
+    }
+    // Files that do not satisfy rustfmt before anything has been edited.
+    if let Detail::Fmt { files } = gates::run_fmt(ws, &wide, &[]).detail {
+        keys.extend(files.into_iter().map(|f| format!("fmt:{f}")));
     }
     keys.sort();
     keys.dedup();

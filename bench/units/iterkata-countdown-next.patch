@@ -1,0 +1,26 @@
+diff --git a/src/ex06_countdown.rs b/src/ex06_countdown.rs
+index e5b935f..8c16415 100644
+--- a/src/ex06_countdown.rs
++++ b/src/ex06_countdown.rs
+@@ -14,14 +14,14 @@ pub fn countdown(n: u32) -> Countdown {
+ impl Iterator for Countdown {
+     type Item = u32;
+ 
++    #[allow(unused_variables, unused_mut)]
+     fn next(&mut self) -> Option<u32> {
+-        if self.current == 0 {
+-            None
+-        } else {
+-            let out = self.current;
+-            self.current -= 1;
+-            Some(out)
+-        }
++        todo!()
++
++
++
++
++
+     }
+ }
+ 

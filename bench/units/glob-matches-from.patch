@@ -1,0 +1,167 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 3ef5091..cce3b5e 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -797,6 +797,7 @@ impl Pattern {
+         &self.original
+     }
+ 
++    #[allow(unused_variables, unused_mut)]
+     fn matches_from(
+         &self,
+         mut follows_separator: bool,
+@@ -804,82 +805,81 @@ impl Pattern {
+         i: usize,
+         options: MatchOptions,
+     ) -> MatchResult {
+-        for (ti, token) in self.tokens[i..].iter().enumerate() {
+-            match *token {
+-                AnySequence | AnyRecursiveSequence => {
+-                    // ** must be at the start.
+-                    debug_assert!(match *token {
+-                        AnyRecursiveSequence => follows_separator,
+-                        _ => true,
+-                    });
++        todo!()
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+ 
+-                    // Empty match
+-                    match self.matches_from(follows_separator, file.clone(), i + ti + 1, options) {
+-                        SubPatternDoesntMatch => (), // keep trying
+-                        m => return m,
+-                    };
+ 
+-                    while let Some(c) = file.next() {
+-                        if follows_separator && options.require_literal_leading_dot && c == '.' {
+-                            return SubPatternDoesntMatch;
+-                        }
+-                        follows_separator = path::is_separator(c);
+-                        match *token {
+-                            AnyRecursiveSequence if !follows_separator => continue,
+-                            AnySequence
+-                                if options.require_literal_separator && follows_separator =>
+-                            {
+-                                return SubPatternDoesntMatch
+-                            }
+-                            _ => (),
+-                        }
+-                        match self.matches_from(
+-                            follows_separator,
+-                            file.clone(),
+-                            i + ti + 1,
+-                            options,
+-                        ) {
+-                            SubPatternDoesntMatch => (), // keep trying
+-                            m => return m,
+-                        }
+-                    }
+-                }
+-                _ => {
+-                    let c = match file.next() {
+-                        Some(c) => c,
+-                        None => return EntirePatternDoesntMatch,
+-                    };
+-
+-                    let is_sep = path::is_separator(c);
+-
+-                    if !match *token {
+-                        AnyChar | AnyWithin(..) | AnyExcept(..)
+-                            if (options.require_literal_separator && is_sep)
+-                                || (follows_separator
+-                                    && options.require_literal_leading_dot
+-                                    && c == '.') =>
+-                        {
+-                            false
+-                        }
+-                        AnyChar => true,
+-                        AnyWithin(ref specifiers) => in_char_specifiers(specifiers, c, options),
+-                        AnyExcept(ref specifiers) => !in_char_specifiers(specifiers, c, options),
+-                        Char(c2) => chars_eq(c, c2, options.case_sensitive),
+-                        AnySequence | AnyRecursiveSequence => unreachable!(),
+-                    } {
+-                        return SubPatternDoesntMatch;
+-                    }
+-                    follows_separator = is_sep;
+-                }
+-            }
+-        }
+ 
+-        // Iter is fused.
+-        if file.next().is_none() {
+-            Match
+-        } else {
+-            SubPatternDoesntMatch
+-        }
+     }
+ }
+ 

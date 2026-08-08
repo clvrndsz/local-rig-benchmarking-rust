@@ -1,0 +1,15 @@
+diff --git a/src/ex03_chain.rs b/src/ex03_chain.rs
+index 5f657c9..7cf270b 100644
+--- a/src/ex03_chain.rs
++++ b/src/ex03_chain.rs
+@@ -6,8 +6,9 @@ pub fn sum_of_evens(nums: &[i64]) -> i64 {
+ }
+ 
+ /// The longest word (whitespace-separated). Ties go to the LAST longest.
++#[allow(unused_variables, unused_mut)]
+ pub fn longest_word(s: &str) -> Option<&str> {
+-    s.split_whitespace().max_by_key(|w| w.len())
++    todo!()
+ }
+ 
+ #[cfg(test)]

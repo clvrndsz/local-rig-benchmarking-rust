@@ -24,8 +24,11 @@
  *   FLOOR     the gutted crate scores 0/N. If not, the unit pays for nothing.
  *   FIXTURE   the reference crate passes its own fmt and clippy gates. If not,
  *             the model is billed for faults it did not cause.
- *   SPEC      how many tests `contract` surfaces against how many it is graded
- *             on. Needs transcripts; see --spec.
+ * NOT YET IMPLEMENTED: a SPEC check comparing how many tests `contract`
+ * surfaces against how many the unit is graded on. That gap is what hid the
+ * 4-test cap and the macro-generated tests, and it is the one dimension here
+ * still checked by hand. It needs a real `contract` call, so it needs either a
+ * model run or the tool extracted from the pi extension.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";

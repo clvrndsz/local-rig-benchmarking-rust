@@ -257,9 +257,9 @@ size to confirm or overturn.
 Found 2026-08-08 while asking whether the new stack solves anything the old one
 could not. Answer: it converts flaky solves into reliable ones
 (`rctree-append` 1/3 -> 3/3, `semver-numeric-identifier` 1/3 -> 3/3 under WIDE2)
-but it does **not** move the frontier. `textwrap-dedent` and
-`glob-matches-from` land on **exactly** 8/15 and 12/15 on the old stack, on both
-new configs, and on every rep. A deterministic ceiling is diagnosable.
+but it does **not** move the frontier. `textwrap-dedent` lands on **exactly** 8/15 on every rep of both configs.
+(`glob-matches-from` was quoted here as a fixed 12/15; that was a MAX across
+reps and is corrected below — it ranges 0-12.)
 
 `testsFor(fnName, sources, limit = 4)` caps at four, in file order.
 `src/indentation.rs` declares TEN `dedent` tests:
@@ -329,6 +329,63 @@ integration tests that the file-order cap could never reach:
 Note the ordering interleaves files and shapes rather than walking the
 directory — that is the diversity selection working.
 
+**THE SPEC WAS NOT THE BINDING CONSTRAINT ON `textwrap-dedent`. Tested and disproven, 2026-08-08 11:00.**
+
+The prediction above was that the 8/15 ceiling came from the 4-test cap hiding
+every tab case. `contract` now delivers 13 tests and 1,160 tokens including all
+four tab tests and the three `tests/indent.rs` roundtrips. qwen3-coder:30b, two
+attempts, eight edits, scored **7/15 — one BELOW the old ceiling** — and attempt
+2 read the contract and made no edit at all.
+
+What it wrote with the full spec in front of it:
+
+```rust
+.map(|line| line.chars().take_while(|c| c.is_whitespace()).count())
+```
+
+Counting whitespace CHARACTERS without distinguishing tabs from spaces, which is
+precisely what `dedent_mixed_whitespace` and `dedent_tabbed_whitespace` specify
+against. The string "tab" does not appear anywhere in its body. It also lost
+`dedent_empty_line`, which it used to pass — hence 7 rather than 8.
+
+So the information arrived and went unused. **The ceiling is a model limit on
+this unit, not an information limit.** Fixing the cap was still right — a tool
+must not call a partial spec complete, and that defect is the `all gates passed`
+pattern — but it buys reliability and honesty, not reach. Do not expect the
+`contract` work to move any frontier unit; if `textwrap-dedent` or
+`glob-matches-from` is to be solved, something other than more tests is needed.
+
+One observation worth a second look rather than a conclusion: attempt 2 made
+ZERO edits after reading a 13-test contract, where the 4-test version always
+produced edits. A larger spec discouraging an attempt is plausible and
+unmeasured. n=1.
+
+**CORRECTION: only `textwrap-dedent` ever had a deterministic ceiling.** The
+claim that `glob-matches-from` sat at exactly 12/15 was a MAX across reps read
+as if it were a fixed value. Per-rep bests, pre-fix, qwen3-coder:
+
+```
+textwrap-dedent   FLAT8  8, 8, 8      WIDE2  8, 8, 8     <- genuinely fixed
+glob-matches-from FLAT8  0, 9, 12     WIDE2  7, 12, 9    <- range 0-12
+heck-transform    FLAT8 50, 0, 78     WIDE2 54, 40, 92   <- range 0-92
+```
+
+`heck-transform` swings from 0 to 92 of 128 between reps of the same
+configuration. Any single run of it says nothing at all. The post-fix smoke got
+12/128, which is inside that range and is therefore NOT evidence the macro-table
+fix hurt — nor that it helped.
+
+**The one real signal from the post-fix smoke is narrower and more interesting.**
+Pre-fix WIDE2 on `textwrap-dedent` went `7 -> 8` on all three reps: attempt 1
+scored 7, attempt 2 always edited and improved it to 8. Post-fix, with contract
+grown from 4 tests to 13, attempt 1 again scored 7 and **attempt 2 made ZERO
+edits** — it called `contract`, read the file twice, and ended its turn.
+
+So the hypothesis worth testing is not "does more spec help the model solve" but
+**"does more spec make it less likely to attempt at all"**. n=1 against a
+3-for-3 pre-fix pattern. The sweep has the reps to settle it; watch the count of
+attempts that end with zero edits, per configuration.
+
 **The sweep was RESTARTED for this.** qwen3-coder:30b had finished all 48 of its
 chains under the old 4-test cap (05:59-09:47) and that run is archived at
 `$J/prefix-control/manifest-pre-contract-fix.tsv`. Re-running it with the fix
@@ -359,6 +416,106 @@ every rep of every config), so any movement is unambiguous.
    all went in together, by Clive's explicit call that instrument quality beats
    experimental purity. The ablation, if wanted, is `--attempts 1`, which
    disables the retry loop and leaves every tool change in place.
+
+## OPEN ISSUES — opened 2026-08-08, to be worked after the sweep lands
+
+Ordered by how much damage each can do. Numbers are pointers to evidence, not
+opinions; every one of these is reproducible from what is already on disk.
+
+### 1. The contract fix may have broken gpt-oss, and it will look like the model
+
+Showing every test grew the input substantially on half the sweep units:
+
+```
+heck-transform     260 -> 2,275 tok   (+2,015)
+rctree-append      933 -> 1,949       (+1,016)
+textwrap-dedent    549 -> 1,160         (+611)
+arena-remove       748 -> 1,260         (+512)
+hex-val, semver, glob, ordered-float:  unchanged
+```
+
+`gpt-oss:20b` has **five recorded `length` stops at exactly 32,768** and an old
+p90 of 32,226. WIDE2 sessions were observed peaking at **31,757** on
+qwen3-coder, which carries ZERO reasoning tokens; gpt-oss carries a lot. So up
+to 2k tokens were added to the input of the one model already dying at the
+window, immediately before running it.
+
+**Watch:** `length` stops in the gpt-oss arm, and input-token peaks per session
+(`message_end.usage.input`, see `$J/ctxgrow.mjs`).
+**Fix if it fires:** lower `RUST_FILL_TEST_TOKENS` for that model only, and say
+so — it costs comparability with the other four.
+**Do not** read a gpt-oss collapse as a model result until this is excluded.
+
+### 2. The digest is still not proven
+
+Three good anecdotes on 2026-08-08 — `rctree-append` twice and `hex-val` once,
+the best being a chain that left the crate NOT COMPILING for three attempts and
+then solved it in ONE edit from a 9,991-token seed. That is suggestive and it is
+not a measurement.
+
+**The ablation is `--attempts 1`**, which disables the retry loop while leaving
+every tool change in place. It has never been run. Until it is, "the digest
+helps" is an anecdote.
+
+### 3. Nothing moves the frontier and the cause is now unknown
+
+`textwrap-dedent`, `glob-matches-from`, `heck-transform`: unsolved by every
+model on both stacks. The spec-starvation theory was tested and DISPROVEN for
+textwrap — shown all 13 tests including four tab cases, qwen3-coder wrote
+`.take_while(|c| c.is_whitespace()).count()` and never mentioned a tab.
+
+Related and unexplained: **`heck-transform` swings 0 to 92 of 128 between reps
+of an identical configuration.** A unit that varies that much is telling us
+something about the harness or the unit, not about the model. Start there.
+
+### 4. Harness debt that has already cost a restart
+
+- **Two copies of `runGate` and `baselineArgs`**, in `rust-fill.ts` and
+  `rust-agent.ts`. The tier=full `rust_gate` tool lives in one and `fill_fn`
+  gates from the other. Patching one and not the other on 2026-08-08 left half
+  the gate calls unbaselined and cost a sweep restart. They must be extracted
+  or checked.
+- **`bench/extensions/` can drift from `~/.pi/agent/extensions/`.** Identical as
+  of the commit; nothing enforces it. A `diff` in the audit would do.
+- **`ladder.mjs` still carries its own copies** of scoring and reset logic
+  beside `cell-lib.mjs`.
+- **`maxTokens` is not enforced.** gemma4:12b emitted 9,190 output tokens in one
+  turn from a model declared far lower.
+
+### 5. The audit claims a check it does not have
+
+`audit-harness.mjs` documented a SPEC check — contract coverage against
+attributed count — and never implemented it. That is precisely the gap that hid
+both contract bugs, and it was missing from the tool built to catch such gaps.
+The header now says NOT YET IMPLEMENTED. Writing it needs a real `contract`
+call, so it wants the tool extracted from the pi extension so it can be invoked
+without a model.
+
+### 6. Two models parked; one is probably a cheap fix
+
+- **`devstral:24b`** emits tool calls as PROSE in a json code fence, malformed,
+  rather than through the tool-call channel. That smells like an ollama chat
+  template rather than the model. Nobody has looked. It is 14 GB of a capable
+  coding model sitting unused.
+- **`gemma4:12b`** over-reasons into silence. Excluded by choice, not a bug to
+  fix. The MoE `gemma4:26b-a4b-it-qat` solves `hex-val` in ONE edit, so the
+  failure was the dense model, not the family.
+
+### 7. A win from this sweep is not attributable to any single change
+
+The baseline was measured on the old scorer, the old gate, the old contract, at
+5 edits in ONE session. The sweep runs a fixed scorer, an honest gate, a
+baselined fixture, format-on-save, a full contract, and 8 edits across two
+chain shapes. Every conclusion has to carry that caveat. This was an explicit
+choice — instrument quality over experimental purity — not an oversight.
+
+### Also worth watching in this sweep
+
+**Does a bigger contract make the model less likely to try?** Pre-fix WIDE2 on
+`textwrap-dedent` went `7 -> 8` on all three reps: attempt 2 always edited and
+improved. Post-fix, with contract at 13 tests instead of 4, attempt 2 called
+`contract`, read twice, and made **ZERO edits**. n=1 against a 3-for-3 pattern.
+Count attempts ending with zero edits, per configuration.
 
 ---
 

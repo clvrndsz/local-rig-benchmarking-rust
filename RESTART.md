@@ -509,6 +509,94 @@ baselined fixture, format-on-save, a full contract, and 8 edits across two
 chain shapes. Every conclusion has to carry that caveat. This was an explicit
 choice — instrument quality over experimental purity — not an oversight.
 
+### 8. The complexity wall is higher-order signatures, not length
+
+Full sweep, 5 models x 8 units x 3 reps x 2 shapes. Two units are never solved
+by anything:
+
+```
+glob-matches-from    0/30    every model, both shapes, old stack and new
+heck-transform       1/30    one gpt-oss cell
+```
+
+Length is NOT the discriminator. Reference body sizes:
+
+```
+heck::transform          91 lines   NEVER SOLVED
+glob::matches_from       84 lines   NEVER SOLVED
+--------------------------------------------- the wall sits here
+textwrap::dedent         56 lines   gpt-oss 6/6, gemma4:26b 3/3
+semver::numeric_id       29 lines   3/3 on three models
+rctree::append           28 lines   3/3 on three models
+```
+
+A 56-line function is solved reliably; 84 and 91 never are. What changes is
+what the parameters ARE:
+
+- Everything solved takes **plain data** and **returns a value**.
+- Both walls take **behaviour or consumable state** and produce results by
+  **side effect**:
+  - `fn transform<F, G>(s, mut with_word: F, mut boundary: G, f: &mut fmt::Formatter) -> fmt::Result where F: FnMut(...), G: FnMut(...)`
+  - `fn matches_from(&self, mut follows_separator: bool, mut file: std::str::Chars, i, options: MatchOptions) -> MatchResult`
+
+Two `FnMut` closures; a `Chars` iterator taken by value; a recursive custom
+enum. This matches the failure distribution in `DECOMPOSITION-SPEC.md`, written
+2026-08-07: long bodies fail on **names and shapes** (E0609 no-such-field x16,
+E0599 no-such-method x8, E0425 not-in-scope x6) and NEVER on truncation. A
+closure type and a consumed iterator are exactly "shape" problems.
+
+**Testable next step:** add a mid-length unit (30-50 lines) that takes a closure.
+If it fails, the wall is higher-order signatures and length is a red herring. If
+it passes, the two walls are something else and this hypothesis is dead.
+
+### 9. Decomposition is BUILT and essentially never used — 0.2%
+
+`bench/DECOMPOSITION-SPEC.md` (2026-08-07) proposed four changes to make short
+functions reachable. **All four shipped:** `fill_fn` takes `helpers`, the budget
+is per-function with a cell ceiling, the attempt message reports both numbers,
+and `contract` shows neighbouring functions as crate idiom.
+
+**Its experiment was never run, and the capability is dead on arrival:**
+
+```
+fill_fn calls across every retry transcript : 1,147
+    ...of which supplied helpers            :     2   (0.2%)
+total helper functions ever written         :     2
+```
+
+So "decomposition does not help" has NOT been tested. Decomposition has barely
+been attempted. Before running that experiment, understand why it is unused:
+
+- **The prompt never mentions helpers exist.** `prompt-unit-insitu.md` walks the
+  model through `contract` -> `fill_fn` -> `rust_gate` and says "supply only the
+  statements that go inside the braces". A model following those steps literally
+  has no reason to know the parameter is there.
+- The only place it is surfaced is the tool schema description, which reads
+  "Use them to keep the body short" — instruction-shaped, and this project has
+  measured instruction-shaped guidance failing every single time.
+
+The information-shaped move is to state the capability as a fact about the
+tool rather than as advice about what to do, and to check whether usage moves at
+all before concluding anything about decomposition itself.
+
+**The spec also predicted today's result and should be read before touching
+this.** Its Known Risk section, written before any of these models ran:
+
+> Decomposition makes ownership HARDER in Rust, not easier. `glob::matches_from`
+> (recursive, shared mutable `follows_separator`, a cloned iterator) is the unit
+> where this should bite first. If the long band improves everywhere except
+> `glob-matches-from`, that is the reason and it is not a bug.
+
+`glob-matches-from` is 0/30. It called it exactly.
+
+**Where the Rust type-thinking angle fits.** `~/.agents/skills` carries
+`rust-design` (type-driven design: generics vs trait objects, error types) and
+`rust-plan` (compile a skeleton before implementing). Neither is wired into the
+bench prompt or tools. If decomposition is to be tried seriously, the question
+is whether a *planning* step that fixes the type shape first — what each helper
+borrows versus owns, which is precisely where the spec predicts trouble — beats
+handing the model a `helpers` array it does not know it has.
+
 ### Also worth watching in this sweep
 
 **Does a bigger contract make the model less likely to try?** Pre-fix WIDE2 on

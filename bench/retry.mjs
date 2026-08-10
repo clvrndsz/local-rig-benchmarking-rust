@@ -94,14 +94,42 @@ const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : argv[i + 1]; };
 const MODEL = arg("model", "qwen3:8b");
 const UNIT = arg("unit");
-const ATTEMPTS = Number(arg("attempts", 5));
+/**
+ * WIDE2 by default: two sessions of four edits.
+ *
+ * Measured over 229 chains, 5 models, budget-matched at 8 edits against FLAT8
+ * (eight sessions of one):
+ *
+ *   FLAT8   solved 69/120 (58%)   33.9 h   318 s/edit
+ *   WIDE2   solved 61/109 (56%)   11.3 h   125 s/edit
+ *
+ * The same solve rate for a THIRD of the wall clock. FLAT8 pays model startup
+ * and crate re-reading eight times instead of twice, and buys nothing for it.
+ *
+ * It also loses on the axis it was designed to win. FLAT8 exists to stop
+ * context growing by never iterating in-session — but the DIGEST grows across
+ * eight attempts instead, and for verbose models that is worse than the
+ * in-session growth it replaced. `length` stops, sessions hitting the 32,768
+ * wall:
+ *
+ *   qwen3.6:35b-a3b   FLAT8 69/111 (62%)   WIDE2 18/34 (53%)
+ *   gemma4:26b        FLAT8 32/86  (37%)   WIDE2  4/16 (25%)
+ *   gpt-oss:20b       FLAT8  3/72  ( 4%)   WIDE2  5/37 (14%)
+ *
+ * gpt-oss is the exception and the reason FLAT8 is worth keeping as an option:
+ * it is the one model whose context pressure comes from its own reasoning
+ * rather than from the seed, and it is the only one where FLAT8 wins on solves
+ * (19/24 against 16/24). Reach for `--attempts 8 --max-edits 1` for models
+ * like that; otherwise this default.
+ */
+const ATTEMPTS = Number(arg("attempts", 2));
 const PROVIDER = arg("provider", "desktop");
 const TOOLS = arg("tools", "read,grep,find,ls,rust_read,outline,contract,fill_fn,replace_fn,rust_gate");
 // Same knobs, same defaults as ladder.mjs, so an ATTEMPT is governed exactly
 // like a CELL. Shipping without these is what let one attempt send the same
 // body eleven times over 493 seconds.
 const TIMEOUT = Number(arg("timeout", 900));
-const MAX_EDITS = Number(arg("max-edits", 5));
+const MAX_EDITS = Number(arg("max-edits", 4));
 const CELL_EDITS = Number(arg("cell-edits", 15));
 const STUCK = Number(arg("no-progress", 4));
 const WEDGE = Number(arg("wedge-secs", 300));

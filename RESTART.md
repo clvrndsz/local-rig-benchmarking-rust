@@ -417,6 +417,58 @@ every rep of every config), so any movement is unambiguous.
    experimental purity. The ablation, if wanted, is `--attempts 1`, which
    disables the retry loop and leaves every tool change in place.
 
+### The chain shape is settled: WIDE2 is the default
+
+229 chains, 5 models, 8 units, 3 reps, the two shapes budget-matched at 8
+compiler round-trips.
+
+```
+        solves        wall     s/edit
+FLAT8   69/120 (58%)  33.9 h    318
+WIDE2   61/109 (56%)  11.3 h    125
+```
+
+**Same solve rate for a third of the wall.** Per model the gap is wider still —
+qwen3.6 878 min against 233, gemma4:26b 494 against 94, gpt-oss 209 against 95.
+FLAT8 pays model startup and crate re-reading eight times instead of twice and
+buys nothing for it. `bench/retry.mjs` now defaults to `--attempts 2
+--max-edits 4`.
+
+**FLAT8 also loses on the axis it was built to win, which was the surprise.** It
+exists to stop context growing by never iterating in-session. It does — and the
+DIGEST grows across eight attempts instead. For verbose models that is worse
+than the in-session growth it replaced:
+
+```
+                   FLAT8 length-stops   WIDE2 length-stops   peak input
+qwen3.6:35b-a3b        69/111 (62%)          18/34 (53%)        32,765
+gemma4:26b             32/86  (37%)           4/16 (25%)        32,735
+gpt-oss:20b             3/72  ( 4%)           5/37 (14%)        32,709
+qwen3-coder:30b         0/129                 0/36              28,586
+qwen3:8b                0/155                 0/43              23,966
+```
+
+qwen3.6 loses **62% of its FLAT8 sessions** to the 32,768 wall and still solves
+29/48, which says something about the model and nothing good about the shape.
+
+**gpt-oss is the exception and the reason to keep FLAT8 available.** It is the
+one model whose context pressure comes from its own reasoning rather than from
+the seed — 4% deaths under FLAT8 against 14% under WIDE2 — and the only one
+where FLAT8 wins on solves, 19/24 against 16/24. Reach for `--attempts 8
+--max-edits 1` for that profile; otherwise the default.
+
+**Caveats.** gpt-oss's +3 is one unit's worth of reps and is not significant on
+its own. gemma4:26b's WIDE2 arm was still finishing at 229/240, so its
+comparison is incomplete.
+
+**Untested and worth a look:** the middle, `--attempts 3 --max-edits 3` — enough
+in-session iteration to repair a compile error without a whole round-trip, few
+enough attempts that the digest does not balloon. Neither arm here tests it.
+
+**Resolves OPEN ISSUE 1.** gpt-oss did not collapse under the larger contract:
+3 length stops in 72 FLAT8 sessions, 5 in 37 WIDE2, against a p90 of 25,235 and
+28,407. Its 35/48 is a real model result, not an artifact of a blown window.
+
 ## OPEN ISSUES — opened 2026-08-08, to be worked after the sweep lands
 
 Ordered by how much damage each can do. Numbers are pointers to evidence, not

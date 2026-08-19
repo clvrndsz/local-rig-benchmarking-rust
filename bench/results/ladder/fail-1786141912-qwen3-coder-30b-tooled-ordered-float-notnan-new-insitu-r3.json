@@ -1,0 +1,215 @@
+{
+  "model": "qwen3-coder:30b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "ordered-float-notnan-new",
+  "tier": 3,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": true,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 27,
+  "attributed_total": 28,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 21,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\"}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"pattern\":\"trait FloatCore\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"pattern\":\"FloatCore\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"code\":\"    /// Create a `NotNan` value.\\n    ///\\n    /// Returns `Err` if `val` is NaN\\n    #[allow(unused_variables, unused_mut)]\\n    pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n        if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\\n    }\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1260,\"end\":1270}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"fast\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"code\":\"    /// Create a `NotNan` value.\\n    ///\\n    /// Returns `Err` if `val` is NaN\\n    #[allow(unused_variables, unused_mut)]\\n    pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n        if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\\n    }\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1255,\"end\":1275}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"fast\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"fast\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 190,
+  "signature": "pub fn new(val: T) -> Result<Self, FloatIsNan>",
+  "note": "std total_cmp fails these tests on purpose",
+  "attributed_failing": [
+    "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs\t2026-08-07 01:49:05.765428181 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\t2026-08-07 18:22:24.712699421 -0500\n@@ -1261,13 +1261,15 @@\n     /// Create a `NotNan` value.\n     ///\n     /// Returns `Err` if `val` is NaN\n+    #[allow(unused_variables, unused_mut)]\n     pub fn new(val: T) -> Result<Self, FloatIsNan> {\n-        match val {\n-            ref val if val.is_nan() => Err(FloatIsNan),\n-            val => Ok(NotNan(val)),\n-        }\n+    if val.is_nan() {\n+        Err(FloatIsNan)\n+    } else {\n+        Ok(NotNan(val))\n     }\n }\n+}\n \n impl<T> NotNan<T> {\n     /// Get the value out.\n"
+}

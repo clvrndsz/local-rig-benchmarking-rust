@@ -1,0 +1,330 @@
+{
+  "model": "qwen3:8b",
+  "frozen_at": "2026-08-07T10:06:46.201Z",
+  "cells": [
+    {
+      "unit": "hex-val",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 11,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "iterkata-countdown-next",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 4,
+      "attributed_passed": 0,
+      "attributed_total": 6,
+      "class": "gave up / never started"
+    },
+    {
+      "unit": "textwrap-dedent",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 2,
+      "attributed_passed": 1,
+      "attributed_total": 15,
+      "class": "misread contract"
+    },
+    {
+      "unit": "textwrap-dedent",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 2,
+      "attributed_passed": 1,
+      "attributed_total": 15,
+      "class": "misread contract"
+    },
+    {
+      "unit": "textwrap-dedent",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 2,
+      "attributed_passed": 1,
+      "attributed_total": 15,
+      "class": "misread contract"
+    },
+    {
+      "unit": "iterkata-count-pulls",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 3,
+      "attributed_passed": 1,
+      "attributed_total": 3,
+      "class": "misread contract"
+    },
+    {
+      "unit": "hex-val",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 11,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "hex-val",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 11,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "hex-val",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 11,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "semver-numeric-identifier",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 32,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "semver-numeric-identifier",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 32,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "semver-numeric-identifier",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 3,
+      "attributed_passed": 0,
+      "attributed_total": 32,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "ordered-float-notnan-new",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 3,
+      "attributed_passed": 27,
+      "attributed_total": 28,
+      "class": "misread contract"
+    },
+    {
+      "unit": "ordered-float-notnan-new",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 3,
+      "attributed_passed": 27,
+      "attributed_total": 28,
+      "class": "misread contract"
+    },
+    {
+      "unit": "ordered-float-notnan-new",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 3,
+      "attributed_passed": 27,
+      "attributed_total": 28,
+      "class": "misread contract"
+    },
+    {
+      "unit": "iterkata-countdown-next",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 4,
+      "attributed_passed": 0,
+      "attributed_total": 6,
+      "class": "type mismatch"
+    },
+    {
+      "unit": "iterkata-bigrams-next",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 4,
+      "attributed_passed": 2,
+      "attributed_total": 7,
+      "class": "wrong API reached for"
+    },
+    {
+      "unit": "iterkata-bigrams-next",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 4,
+      "attributed_passed": 4,
+      "attributed_total": 7,
+      "class": "wrong API reached for"
+    },
+    {
+      "unit": "heck-transform",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 4,
+      "attributed_passed": 27,
+      "attributed_total": 128,
+      "class": "repair thrash"
+    },
+    {
+      "unit": "heck-transform",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 4,
+      "attributed_passed": 0,
+      "attributed_total": 128,
+      "class": "gave up / never started"
+    },
+    {
+      "unit": "heck-transform",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 4,
+      "attributed_passed": 27,
+      "attributed_total": 128,
+      "class": "repair thrash"
+    },
+    {
+      "unit": "glob-matches-from",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 4,
+      "attributed_passed": 0,
+      "attributed_total": 15,
+      "class": "gave up / never started"
+    },
+    {
+      "unit": "glob-matches-from",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 4,
+      "attributed_passed": 7,
+      "attributed_total": 15,
+      "class": "wrong API reached for"
+    },
+    {
+      "unit": "glob-matches-from",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 4,
+      "attributed_passed": 0,
+      "attributed_total": 15,
+      "class": "gave up / never started"
+    },
+    {
+      "unit": "arena-remove",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 5,
+      "attributed_passed": 6,
+      "attributed_total": 11,
+      "class": "repair thrash"
+    },
+    {
+      "unit": "arena-remove",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 5,
+      "attributed_passed": 6,
+      "attributed_total": 11,
+      "class": "borrow/lifetime wall"
+    },
+    {
+      "unit": "arena-remove",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 11,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "arena-get-mut",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 2,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "arena-get-mut",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 5,
+      "attributed_passed": 1,
+      "attributed_total": 2,
+      "class": "wrong API reached for"
+    },
+    {
+      "unit": "iterkata-dedup-count-next",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 7,
+      "class": "misread contract"
+    },
+    {
+      "unit": "iterkata-dedup-count-next",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 7,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "iterkata-dedup-count-next",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 7,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "rctree-append",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 9,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "rctree-append",
+      "mode": "insitu",
+      "rep": 2,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 9,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "rctree-append",
+      "mode": "insitu",
+      "rep": 3,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 9,
+      "class": "damage then compound"
+    },
+    {
+      "unit": "iterkata-windows-mut-next",
+      "mode": "insitu",
+      "rep": 1,
+      "tier": 5,
+      "attributed_passed": 0,
+      "attributed_total": 6,
+      "class": "gave up / never started"
+    }
+  ]
+}

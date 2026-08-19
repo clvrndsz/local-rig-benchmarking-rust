@@ -1,0 +1,52 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "textwrap-dedent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 14,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::indentation::tests::dedent_whitespace_line"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 294,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 15,
+      "total": 15,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 66,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 611
+    }
+  ],
+  "best": {
+    "passed": 15,
+    "total": 15,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

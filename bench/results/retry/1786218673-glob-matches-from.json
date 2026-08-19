@@ -1,0 +1,77 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "glob-matches-from",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 7,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_pattern_matches",
+        "src/lib.rs::test::test_pattern_matches_case_insensitive_range",
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_range_pattern",
+        "src/lib.rs::test::test_recursive_wildcards",
+        "src/lib.rs::test::test_wildcards",
+        "tests/glob-std.rs::main"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 267,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 7,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_pattern_matches",
+        "src/lib.rs::test::test_pattern_matches_case_insensitive_range",
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_range_pattern",
+        "src/lib.rs::test::test_recursive_wildcards",
+        "src/lib.rs::test::test_wildcards",
+        "tests/glob-std.rs::main"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 291,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 6946
+    }
+  ],
+  "best": {
+    "passed": 7,
+    "total": 15,
+    "collateral": [],
+    "failing": [
+      "src/lib.rs::test::test_pattern_matches",
+      "src/lib.rs::test::test_pattern_matches_case_insensitive_range",
+      "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+      "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+      "src/lib.rs::test::test_range_pattern",
+      "src/lib.rs::test::test_recursive_wildcards",
+      "src/lib.rs::test::test_wildcards",
+      "tests/glob-std.rs::main"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

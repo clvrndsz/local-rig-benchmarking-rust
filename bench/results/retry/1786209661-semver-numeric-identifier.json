@@ -1,0 +1,75 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 27,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_comparator_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse",
+        "tests/test_version_req.rs::test_wildcard"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 38,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 31,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 34,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1524
+    },
+    {
+      "attempt": 3,
+      "passed": 32,
+      "total": 32,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 28,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1912
+    }
+  ],
+  "best": {
+    "passed": 32,
+    "total": 32,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

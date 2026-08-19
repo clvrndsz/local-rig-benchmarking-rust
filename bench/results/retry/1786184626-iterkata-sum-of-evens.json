@@ -1,0 +1,33 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "iterkata-sum-of-evens",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 4,
+      "total": 4,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 37,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    }
+  ],
+  "best": {
+    "passed": 4,
+    "total": 4,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

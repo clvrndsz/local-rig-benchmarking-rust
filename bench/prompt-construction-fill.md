@@ -1,6 +1,11 @@
 Some functions in this crate have had their bodies replaced with `todo!()`.
 Implement them so the crate's own tests pass.
 
+Before your first edit, read `~/.agents/skills/rust-repair-loop/ERRORS.md`.
+It is a playbook of Rust error codes: each entry gives the canonical fix and a
+`Resist:` line naming the wrong fix that looks easier. When the compiler hands
+you an error code, look it up there before you change anything.
+
 Follow this loop exactly:
 
 1. Call `list_todos`. That is the work queue. Do not read files to hunt for

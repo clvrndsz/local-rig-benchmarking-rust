@@ -1,9 +1,11 @@
 import { testFunctions, testsChanged } from "./test-integrity.mjs";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { REF } from "./paths.mjs";
 let pass = 0, fail = 0;
 const check = (n, ok, d) => ok ? (pass++, console.log(`  ok   ${n}`)) : (fail++, console.log(`  FAIL ${n}${d ? " — " + d : ""}`));
 
-const arena = readFileSync("/home/clive/Documents/Projects/rust-katas/bench-units/arena/src/lib.rs", "utf8");
+const arena = readFileSync(join(REF, "arena/src/lib.rs"), "utf8");
 const tests = testFunctions(arena);
 check(`finds arena's test fns (${tests.length})`, tests.length >= 20, String(tests.length));
 check("a comment mentioning #[test] is not counted",

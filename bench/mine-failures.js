@@ -47,10 +47,14 @@ if (!files.length) {
   process.exit(1);
 }
 
+// Each carries its payload under a different key: fill_fn `body`, replace_fn
+// `code`, rust_write `content`. Miss one and its edits vanish from the counts.
+const MUTATORS = new Set(["fill_fn", "replace_fn", "rust_write"]);
+
 const findings = {
   sessions: 0,
   noMutation: [],        // session ended without changing anything
-  repeatedBody: [],      // identical fill_fn body sent more than once
+  repeatedBody: [],      // identical edit payload sent more than once
   stuckCode: [],         // same error code survived >= 3 consecutive fills
   toolErrors: new Map(), // tool -> count
   rejectedBodies: 0,     // balance check refused a write
@@ -82,9 +86,11 @@ for (const file of files) {
 
     if (v.type === "tool_execution_start") {
       calls.set(v.toolCallId, v.toolName);
-      if (v.toolName === "fill_fn" || v.toolName === "rust_write") {
+      if (MUTATORS.has(v.toolName)) {
         mutations++;
-        const body = String(v.args?.body ?? v.args?.content ?? "").replace(/\s+/g, " ").trim();
+        const body = String(
+          v.args?.body ?? v.args?.code ?? v.args?.content ?? "",
+        ).replace(/\s+/g, " ").trim();
         if (body) bodies.set(body, (bodies.get(body) ?? 0) + 1);
       }
     }
@@ -100,7 +106,7 @@ for (const file of files) {
 
       // Which error codes came back from this mutation's auto-check.
       const codes = [...text.matchAll(/error\[(E\d{4})\]/g)].map((m) => m[1]);
-      if (name === "fill_fn") codeRuns.push(new Set(codes));
+      if (name === "fill_fn" || name === "replace_fn") codeRuns.push(new Set(codes));
       for (const c of codes) {
         if (/no variant|no method named|no field|not found for this/.test(text)) {
           findings.unknownName.set(c, (findings.unknownName.get(c) ?? 0) + 1);

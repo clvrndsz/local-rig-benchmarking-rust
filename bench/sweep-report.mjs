@@ -7,12 +7,14 @@
  */
 import { readFileSync, existsSync } from "node:fs";
 
-const J = "/home/clive/.claude/jobs/b6ef7c94/tmp/";
+// The sweep manifest, rescued from an ephemeral job dir to bench/scripts/.
+// Override with $J to read a manifest a run is still appending to.
+const J = (process.env.J ?? new URL("./scripts/", import.meta.url).pathname).replace(/\/?$/, "/");
 const MANIFEST = J + "sweep-manifest.tsv";
 if (!existsSync(MANIFEST)) { console.error("no manifest yet"); process.exit(0); }
 
 import { readdirSync } from "node:fs";
-const RDIR = "/home/clive/Documents/Projects/rust-gate/bench/results/retry/";
+const RDIR = new URL("./results/retry/", import.meta.url).pathname;
 const ANSI_RE = /\x1b\[[0-9;]*m/g;
 /**
  * Edits that actually REACHED the file.
@@ -42,8 +44,14 @@ function appliedEdits(path) {
   }
   return n;
 }
+// The manifest records the absolute path each chain was written to. Re-anchor
+// it on THIS checkout's results dir: the file name is the identity, and a
+// clone somewhere else must still be able to read the corpus it shipped with.
 const rows = readFileSync(MANIFEST, "utf8").split("\n").slice(1).filter(Boolean)
-  .map((l) => { const [model, config, unit, rep, path] = l.split("\t"); return { model, config, unit, rep, path }; })
+  .map((l) => {
+    const [model, config, unit, rep, p] = l.split("\t");
+    return { model, config, unit, rep, path: p ? RDIR + p.replace(/.*\//, "") : p };
+  })
   .filter((r) => r.path && existsSync(r.path))
   .map((r) => ({ ...r, j: JSON.parse(readFileSync(r.path, "utf8")), applied: appliedEdits(r.path) }));
 

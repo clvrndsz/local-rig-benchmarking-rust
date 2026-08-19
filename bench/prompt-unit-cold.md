@@ -5,9 +5,9 @@ body has been replaced with `todo!()`:
 
 It is in `{{FILE}}` at line {{LINE}}. Implement it so the tests pass.
 
-**You have FIVE `fill_fn` attempts on this function.** Each one runs
+**You have {{BUDGET}} `fill_fn` attempts on this function.** Each one runs
 `cargo check` and hands back the diagnostics — that compiler round-trip is the
-loop, and five of them is plenty if you spend the first one well. Read the
+loop, and {{BUDGET}} of them is plenty if you spend the first one well. Read the
 contract before you spend any of them.
 
 Before your first edit, read `~/.agents/skills/rust-repair-loop/ERRORS.md`. It

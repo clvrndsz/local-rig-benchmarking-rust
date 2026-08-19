@@ -1,0 +1,62 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "glob-matches-from",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 12,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_recursive_wildcards"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 355,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 12,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_recursive_wildcards"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 562,
+      "edits": 5,
+      "newBodies": 5,
+      "digestTokens": 9750
+    }
+  ],
+  "best": {
+    "passed": 12,
+    "total": 15,
+    "collateral": [],
+    "failing": [
+      "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+      "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+      "src/lib.rs::test::test_recursive_wildcards"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-second-line",
+  "tier": 1,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": false,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 3,
+  "attributed_total": 4,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 10,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/ex01_pull.rs\",\"function\":\"second_line\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").nth(1)\",\"function\":\"second_line\",\"path\":\"src/ex01_pull.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").filter(|s| !s.is_empty()).nth(1)\",\"function\":\"second_line\",\"path\":\"src/ex01_pull.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").nth(1)\",\"function\":\"second_line\",\"path\":\"src/ex01_pull.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").nth(1).filter(|s| !s.is_empty()).nth(1)\",\"function\":\"second_line\",\"path\":\"src/ex01_pull.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").nth(1)\",\"function\":\"second_line\",\"path\":\"src/ex01_pull.rs\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 364,
+  "signature": "pub fn second_line(s: &str) -> Option<&str>",
+  "note": "two .next() calls",
+  "attributed_failing": [
+    "src/lib.rs::ex01_pull::tests::one_line_has_no_second"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0599"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex01_pull.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex01_pull.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex01_pull.rs\t2026-08-07 01:48:48.871289753 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex01_pull.rs\t2026-08-07 13:10:18.322990520 -0500\n@@ -1,10 +1,9 @@\n //! ex01 — iterators are cursors: you advance them by hand with `.next()`.\n \n /// Return the second line of `s`, if there is one. No loops — only `.next()`.\n+#[allow(unused_variables, unused_mut)]\n pub fn second_line(s: &str) -> Option<&str> {\n-    let mut lines = s.lines();\n-    lines.next();\n-    lines.next()\n+    s.split(\"\\n\").nth(1)\n }\n \n /// Return the first two chars of `s` (either may be missing). No loops — only `.next()`.\n"
+}

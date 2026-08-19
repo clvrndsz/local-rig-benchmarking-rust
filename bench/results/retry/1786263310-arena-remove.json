@@ -1,0 +1,62 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "arena-remove",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::tests::double_remove_is_none",
+        "src/lib.rs::tests::freed_slot_is_reused",
+        "src/lib.rs::tests::generation_advances_on_removal",
+        "src/lib.rs::tests::get_mut_rejects_a_stale_handle",
+        "src/lib.rs::tests::holds_non_copy_values",
+        "src/lib.rs::tests::interleaved_insert_and_remove_keeps_len_honest",
+        "src/lib.rs::tests::iter_yields_live_values_only",
+        "src/lib.rs::tests::remove_rejects_a_stale_handle",
+        "src/lib.rs::tests::remove_returns_the_value",
+        "src/lib.rs::tests::removed_handle_is_stale",
+        "src/lib.rs::tests::stale_handle_does_not_see_the_replacement"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "finished",
+      "wall": 55,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 27,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1287
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

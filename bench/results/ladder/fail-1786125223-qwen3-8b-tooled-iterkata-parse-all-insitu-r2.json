@@ -1,0 +1,80 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-parse-all",
+  "tier": 2,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": false,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 5,
+  "attributed_total": 6,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 6,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/ex05_result.rs\",\"function\":\"parse_all\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"lines\\n    .split('\\\\n')\\n    .map(|line| line.parse::<i64>())\\n    .collect::<Result<Vec<i64>, std::num::ParseIntError>>()\",\"function\":\"parse_all\",\"path\":\"src/ex05_result.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/ex05_result.rs\",\"body\":\"lines\\n    .split('\\\\n')\\n    .map(|line| line.parse::<i64>())\\n    .collect::<Result<Vec<i64>, std::num::ParseIntError>>()\",\"function\":\"parse_all\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"lines\\n    .split('\\\\n')\\n    .map(|line| line.parse::<i64>())\\n    .collect::<Result<Vec<i64>, std::num::ParseIntError>>()\",\"function\":\"parse_all\",\"path\":\"src/ex05_result.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"lines\\n    .split('\\\\n')\\n    .map(|line| line.parse::<i64>())\\n    .collect::<Result<Vec<i64>, std::num::ParseIntError>>()\",\"function\":\"parse_all\",\"path\":\"src/ex05_result.rs\"}"
+    }
+  ],
+  "stop": "no-progress",
+  "wall_seconds": 90,
+  "signature": "pub fn parse_all(lines: &str) -> Result<Vec<i64>, std::num::ParseIntError>",
+  "note": "collect-Result flip; FIRST error wins and later lines are never parsed",
+  "attributed_failing": [
+    "src/lib.rs::ex05_result::tests::empty_input_is_ok_and_empty"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex05_result.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex05_result.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex05_result.rs\t2026-08-07 01:48:56.795354524 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex05_result.rs\t2026-08-07 13:51:09.900316482 -0500\n@@ -3,8 +3,12 @@\n \n /// Parse every line as an i64. All good → Ok(all values). Any bad line →\n /// Err(the FIRST parse error), and no line after it is even looked at.\n+#[allow(unused_variables, unused_mut)]\n pub fn parse_all(lines: &str) -> Result<Vec<i64>, std::num::ParseIntError> {\n-    lines.lines().map(|line| line.parse::<i64>()).collect()\n+    lines\n+    .split('\\n')\n+    .map(|line| line.parse::<i64>())\n+    .collect::<Result<Vec<i64>, std::num::ParseIntError>>()\n }\n \n #[cfg(test)]\n"
+}

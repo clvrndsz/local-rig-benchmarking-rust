@@ -1,0 +1,71 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "ordered-float-notnan-new",
+  "tier": 3,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 27,
+  "attributed_total": 28,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 5,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"function\":\"new\",\"path\":\"src/lib.rs\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"if val.is_nan() { return Err(FloatIsNan); } Ok(NotNan(val))\",\"function\":\"new\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 120,
+  "signature": "pub fn new(val: T) -> Result<Self, FloatIsNan>",
+  "note": "std total_cmp fails these tests on purpose",
+  "attributed_failing": [
+    "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs\t2026-08-07 01:49:05.765428181 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\t2026-08-07 14:33:04.576987868 -0500\n@@ -1261,12 +1261,10 @@\n     /// Create a `NotNan` value.\n     ///\n     /// Returns `Err` if `val` is NaN\n+    #[allow(unused_variables, unused_mut)]\n     pub fn new(val: T) -> Result<Self, FloatIsNan> {\n-        match val {\n-            ref val if val.is_nan() => Err(FloatIsNan),\n-            val => Ok(NotNan(val)),\n-        }\n-    }\n+    if val.is_nan() { return Err(FloatIsNan); } Ok(NotNan(val))\n+}\n }\n \n impl<T> NotNan<T> {\n"
+}

@@ -1,0 +1,62 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - FromHex (line 147)",
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)",
+        "src/lib.rs::test::test_decode",
+        "src/lib.rs::test::test_decode_to_slice",
+        "src/lib.rs::test::test_from_hex_array",
+        "src/lib.rs::test::test_from_hex_okay_bytes",
+        "src/lib.rs::test::test_from_hex_okay_str",
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char"
+      ],
+      "compiles": false,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 90,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 28,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 529
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

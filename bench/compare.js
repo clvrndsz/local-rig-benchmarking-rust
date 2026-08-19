@@ -77,12 +77,13 @@ for (const [key, group] of [...groups.entries()].sort()) {
 
 const pad = (s, n) => String(s).padEnd(n);
 console.log(
-  `${pad("task", 10)}${pad("condition", 11)}${pad("n", 3)}${pad("median", 8)}${pad("range", 12)}${pad("solved", 8)}${pad("todo", 6)}${pad("inject", 8)}${pad("codes", 22)}time`,
+  `${pad("task", 10)}${pad("arm", 10)}${pad("condition", 11)}${pad("n", 3)}${pad("median", 8)}${pad("range", 12)}${pad("solved", 8)}${pad("todo", 6)}${pad("inject", 8)}${pad("codes", 22)}time`,
 );
-console.log("-".repeat(96));
+console.log("-".repeat(106));
 for (const r of rows) {
   console.log(
     pad(r.task, 10) +
+      pad(r.arm, 10) +
       pad(r.condition, 11) +
       pad(r.n, 3) +
       pad(`${r.median.toFixed(0)}%`, 8) +
@@ -93,6 +94,45 @@ for (const r of rows) {
       pad(r.codes || "—", 22) +
       `${r.secs}s`,
   );
+}
+
+// Do-nothing baselines, measured by checking out each task's baseline commit in
+// a git worktree and running the suite with --no-fail-fast. A raw pass % is
+// close to meaningless without these: on hex, 56% IS the untouched crate, so a
+// run scoring 56% contributed nothing at all.
+const DO_NOTHING = {
+  "hex": 100 * 15 / 27,
+  "textwrap-deep": 100 * 147 / 218,
+  "arena": 100 * 2 / 27,
+  "strsim-rs": 100, // control: solved at baseline by construction
+};
+
+// baseline arm (pi built-ins) vs tooled arm (the extensions), per task.
+console.log();
+const armTasks = [...new Set(rows.map((r) => r.task))];
+for (const task of armTasks) {
+  const tooled = rows.find((r) => r.task === task && r.arm === "tooled");
+  const base = rows.find((r) => r.task === task && r.arm === "baseline");
+  if (!tooled || !base) continue;
+
+  const delta = tooled.median - base.median;
+  const overlap = tooled.lo <= base.hi && base.lo <= tooled.hi;
+  const floor = DO_NOTHING[task];
+
+  let line =
+    `${task}: tooled ${delta >= 0 ? "+" : ""}${delta.toFixed(0)} pts median ` +
+    `(baseline ${base.median.toFixed(0)}% -> tooled ${tooled.median.toFixed(0)}%). `;
+
+  if (floor !== undefined) {
+    // What each arm actually contributed over doing nothing.
+    line += `Do-nothing is ${floor.toFixed(0)}%, so gains are ` +
+      `${(base.median - floor).toFixed(0)} vs ${(tooled.median - floor).toFixed(0)} pts. `;
+  }
+
+  line += overlap
+    ? "Ranges overlap; n too small to call."
+    : "Ranges disjoint.";
+  console.log(line);
 }
 
 // The comparison the arms exist to make, stated only where both are present.

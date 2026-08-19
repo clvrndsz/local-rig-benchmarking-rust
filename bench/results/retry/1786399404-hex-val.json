@@ -1,0 +1,68 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - FromHex (line 147)",
+        "src/lib.rs::test::test_decode",
+        "src/lib.rs::test::test_decode_to_slice",
+        "src/lib.rs::test::test_from_hex_array",
+        "src/lib.rs::test::test_from_hex_okay_bytes",
+        "src/lib.rs::test::test_from_hex_okay_str",
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char",
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 211,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 13499,
+      "maxOutput": 850
+    },
+    {
+      "attempt": 2,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 97,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 2952,
+      "lengthStops": 0,
+      "peakInput": 12265,
+      "maxOutput": 576
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

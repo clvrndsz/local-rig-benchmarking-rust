@@ -45,11 +45,12 @@ const COLD = JSON.parse(
   readFileSync(new URL("./units-cold.json", import.meta.url), "utf8"),
 );
 
+// REF is the reference tree (has .git, sits at `answers`); WORK the working
+// copies (no .git). Both are derived from $RUST_KATAS — see bench/paths.mjs.
+import { REF, WORK } from "./paths.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
-const KATAS = "/home/clive/Documents/Projects/rust-katas";
-const REF = join(KATAS, "bench-units");      // reference (has .git, has answers)
-const WORK = join(KATAS, "bench-work");      // working copies (no .git)
 
 // --- args ------------------------------------------------------------------
 const argv = process.argv.slice(2);

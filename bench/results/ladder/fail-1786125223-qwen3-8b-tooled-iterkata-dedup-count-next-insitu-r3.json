@@ -1,0 +1,139 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-dedup-count-next",
+  "tier": 5,
+  "category": [
+    "API",
+    "LAW"
+  ],
+  "contaminated": false,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 2,
+  "attributed_total": 7,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 12,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/ex08_adapter.rs\",\"function\":\"next\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            while let Some(next) = self.inner.next() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            while let Some(next) = self.inner.next() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                   "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"next\",\"path\":\"src/ex08_adapter.rs\",\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            for next in self.inner.by, \\n            if next == item {\\n                count += 1;\\n            } else {\\n                break;\\n            }\\n            }\\n "
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n         "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            for next in self.inner.by_ref() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n         "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"        if let Some(item) = self.pending.take() {\\n            let mut count = 1;\\n            let mut iter = self.inner.by_ref();\\n            while let Some(next) = iter.next() {\\n                if next == item {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n            Some((item, count))\\n        } else {\\n            let item = self.inner.next()?;\\n            let mut count = 1;\\n            let mut iter = self.inner.by_ref();\\n            while let Some(next) = iter.next() {\\n                if next == "
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 544,
+  "signature": "fn next(&mut self) -> Option<(I::Item, usize)>",
+  "note": "generic adapter over any Iterator",
+  "attributed_failing": [
+    "src/lib.rs::ex08_adapter::tests::counts_consecutive_runs",
+    "src/lib.rs::ex08_adapter::tests::dedup_is_consecutive_only_not_global",
+    "src/lib.rs::ex08_adapter::tests::generic_means_it_works_on_numbers_too",
+    "src/lib.rs::ex08_adapter::tests::it_appears_on_any_iterator_even_mid_chain",
+    "src/lib.rs::ex08_adapter::tests::no_repeats_means_all_runs_of_one"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex08_adapter.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex08_adapter.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex08_adapter.rs\t2026-08-07 01:49:15.083505067 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex08_adapter.rs\t2026-08-07 15:44:40.044081115 -0500\n@@ -18,22 +18,33 @@\n {\n     type Item = (I::Item, usize);\n \n+    #[allow(unused_variables, unused_mut)]\n     fn next(&mut self) -> Option<(I::Item, usize)> {\n-        // Start of a run: either the parked item from last time, or a fresh pull.\n-        let current = self.pending.take().or_else(|| self.inner.next())?;\n-        let mut count = 1;\n-        loop {\n-            match self.inner.next() {\n-                Some(item) if item == current => count += 1,\n-                other => {\n-                    // `other` is None (inner ran dry) or Some(start of the next run).\n-                    // Park it either way and close out this run.\n-                    self.pending = other;\n-                    return Some((current, count));\n+        if let Some(item) = self.pending.take() {\n+            let mut count = 1;\n+            let mut iter = self.inner.by_ref();\n+            while let Some(next) = iter.next() {\n+                if next == item {\n+                    count += 1;\n+                } else {\n+                    break;\n                 }\n             }\n+            Some((item, count))\n+        } else {\n+            let item = self.inner.next()?;\n+            let mut count = 1;\n+            let mut iter = self.inner.by_ref();\n+            while let Some(next) = iter.next() {\n+                if next == item {\n+                    count += 1;\n+                } else {\n+                    break;\n+                }\n+            }\n+            Some((item, count))\n         }\n-    }\n+}\n }\n \n /// The itertools trick: an extension trait with a blanket impl. After\n"
+}

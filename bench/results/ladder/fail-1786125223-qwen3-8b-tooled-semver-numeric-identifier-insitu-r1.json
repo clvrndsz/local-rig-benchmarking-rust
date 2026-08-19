@@ -1,0 +1,129 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "semver-numeric-identifier",
+  "tier": 3,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": true,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 32,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/parse.rs\",\"function\":\"numeric_identifier\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let start = pos.start;\\nlet mut end = start;\\nwhile end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\\n    end += 1;\\n}\\nlet num_str = &input[start..end];\\nlet num = num_str.parse::<u64>().map_err(|_| Error::InvalidNumber)?;\\nOk((num, &input[end..]))\",\"function\":\"numeric_identifier\",\"path\":\"src/parse.rs\"}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/parse.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"numeric_identifier\",\"path\":\"src/parse.rs\",\"body\":\"let start = pos.start;\\nlet mut end = start;\\nwhile end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\\n    end += 1;\\n}\\nlet num_str = &input[start..end];\\nlet num = num_str.parse::<u64>().map_err(|_| Error::InvalidNumber)?;\\nOk((num, &input[end..]))\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let start = pos.0;\\nlet mut end = start;\\nwhile end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\\n    end += 1;\\n}\\nlet num_str = &input[start..end];\\nlet num = num_str.parse::<u64>().map_err(|_| Error::new(ErrorKind::InvalidNumber))?\\nOk((num, &input[end..]))\",\"function\":\"numeric_identifier\",\"path\":\"src/parse.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let start = pos.current;\\nlet mut end = start;\\nwhile end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\\n    end += 1;\\n}\\nlet num_str = &input[start..end];\\nlet num = num_str.parse::<u64>().map_err(|_| Error::new(ErrorKind::LeadingZero))?\\nOk((num, &input[end..]))\",\"function\":\"numeric_identifier\",\"path\":\"src/parse.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let start = pos.current;\\nlet mut end = start;\\nwhile end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\\n    end += 1;\\n}\\nlet num_str = &input[start..end];\\nlet num = num_str.parse::<u64>().map_err(|_| Error::new(ErrorKind::LeadingZero(pos)))?\\nOk((num, &input[end..]))\",\"function\":\"numeric_identifier\",\"path\":\"src/parse.rs\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 174,
+  "signature": "fn numeric_identifier(input: &str, pos: Position) -> Result<(u64, &str), Error>",
+  "note": "leading-zero rule",
+  "attributed_failing": [
+    "doc::src/lib.rs - (line 19)",
+    "doc::src/lib.rs - Version::cmp_precedence (line 433)",
+    "doc::src/parse.rs - parse::Error (line 11)",
+    "tests/test_version.rs::test_align",
+    "tests/test_version.rs::test_display",
+    "tests/test_version.rs::test_eq",
+    "tests/test_version.rs::test_ge",
+    "tests/test_version.rs::test_gt",
+    "tests/test_version.rs::test_le",
+    "tests/test_version.rs::test_lt",
+    "tests/test_version.rs::test_ne",
+    "tests/test_version.rs::test_parse",
+    "tests/test_version.rs::test_spec_order",
+    "tests/test_version_req.rs::test_any",
+    "tests/test_version_req.rs::test_basic",
+    "tests/test_version_req.rs::test_caret",
+    "tests/test_version_req.rs::test_cargo3202",
+    "tests/test_version_req.rs::test_comparator_parse",
+    "tests/test_version_req.rs::test_digit_after_wildcard",
+    "tests/test_version_req.rs::test_eq_hash",
+    "tests/test_version_req.rs::test_exact",
+    "tests/test_version_req.rs::test_greater_than",
+    "tests/test_version_req.rs::test_leading_digit_in_pre_and_build",
+    "tests/test_version_req.rs::test_less_than",
+    "tests/test_version_req.rs::test_logical_or",
+    "tests/test_version_req.rs::test_multiple",
+    "tests/test_version_req.rs::test_parse",
+    "tests/test_version_req.rs::test_pre",
+    "tests/test_version_req.rs::test_tilde",
+    "tests/test_version_req.rs::test_whitespace_delimited_comparator_sets",
+    "tests/test_version_req.rs::test_wildcard",
+    "tests/test_version_req.rs::test_wildcard_and_another"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/semver: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/semver/src/parse.rs /home/clive/Documents/Projects/rust-katas/bench-work/semver/src/parse.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/semver/src/parse.rs\t2026-08-07 01:49:02.256399325 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/semver/src/parse.rs\t2026-08-07 14:17:09.455026407 -0500\n@@ -153,34 +153,16 @@\n     const DEFAULT: Self = Op::Caret;\n }\n \n+#[allow(unused_variables, unused_mut)]\n fn numeric_identifier(input: &str, pos: Position) -> Result<(u64, &str), Error> {\n-    let mut len = 0;\n-    let mut value = 0u64;\n-\n-    while let Some(&digit) = input.as_bytes().get(len) {\n-        if digit < b'0' || digit > b'9' {\n-            break;\n-        }\n-        if value == 0 && len > 0 {\n-            return Err(Error::new(ErrorKind::LeadingZero(pos)));\n-        }\n-        match value\n-            .checked_mul(10)\n-            .and_then(|value| value.checked_add((digit - b'0') as u64))\n-        {\n-            Some(sum) => value = sum,\n-            None => return Err(Error::new(ErrorKind::Overflow(pos))),\n-        }\n-        len += 1;\n-    }\n-\n-    if len > 0 {\n-        Ok((value, &input[len..]))\n-    } else if let Some(unexpected) = input[len..].chars().next() {\n-        Err(Error::new(ErrorKind::UnexpectedChar(pos, unexpected)))\n-    } else {\n-        Err(Error::new(ErrorKind::UnexpectedEnd(pos)))\n+    let start = pos.current;\n+    let mut end = start;\n+    while end < input.len() && input.chars().nth(end).unwrap().is_ascii_digit() {\n+    end += 1;\n     }\n+    let num_str = &input[start..end];\n+    let num = num_str.parse::<u64>().map_err(|_| Error::new(ErrorKind::LeadingZero(pos)))?\n+    Ok((num, &input[end..]))\n }\n \n fn wildcard(input: &str) -> Option<(char, &str)> {\n"
+}

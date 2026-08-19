@@ -1,0 +1,70 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 27,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_comparator_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse",
+        "tests/test_version_req.rs::test_wildcard"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 171,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 14549,
+      "maxOutput": 482
+    },
+    {
+      "attempt": 2,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 263,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 4068,
+      "lengthStops": 0,
+      "peakInput": 21228,
+      "maxOutput": 881
+    }
+  ],
+  "best": {
+    "passed": 29,
+    "total": 32,
+    "collateral": [],
+    "failing": [
+      "tests/test_version.rs::test_parse",
+      "tests/test_version_req.rs::test_multiple",
+      "tests/test_version_req.rs::test_parse"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

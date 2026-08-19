@@ -1,0 +1,54 @@
+{
+  "model": "qwen3:8b",
+  "unit": "arena-remove",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 8,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::tests::double_remove_is_none",
+        "src/lib.rs::tests::interleaved_insert_and_remove_keeps_len_honest",
+        "src/lib.rs::tests::remove_returns_the_value"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 88,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 30,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1790
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

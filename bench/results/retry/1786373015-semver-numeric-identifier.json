@@ -1,0 +1,58 @@
+{
+  "model": "gemma4:26b-a4b-it-qat",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 31,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "finished",
+      "wall": 454,
+      "edits": 2,
+      "newBodies": 2,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "finished",
+      "wall": 598,
+      "edits": 3,
+      "newBodies": 3,
+      "digestTokens": 1727
+    }
+  ],
+  "best": {
+    "passed": 31,
+    "total": 32,
+    "collateral": [],
+    "failing": [
+      "tests/test_version.rs::test_parse"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

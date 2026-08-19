@@ -10,6 +10,11 @@ Rules:
 - Do not add dependencies.
 - No `todo!()`, `unimplemented!()`, or stub bodies may remain when you finish.
 
+Before your first edit, read `~/.agents/skills/rust-repair-loop/ERRORS.md`.
+It is a playbook of Rust error codes: each entry gives the canonical fix and a
+`Resist:` line naming the wrong fix that looks easier. When the compiler hands
+you an error code, look it up there before you change anything.
+
 Use the compiler rather than guessing. `rust-gate --tier fast` runs
 `cargo check` and reports compact diagnostics; `rust-gate --tier full` also
 runs fmt, tests, clippy, and a placeholder scan. Plain cargo works too if you

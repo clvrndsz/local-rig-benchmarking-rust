@@ -399,7 +399,7 @@ fn main() -> Result<()> {
 
         let gate_after = gate_json(&cli, &dir);
         let now = quality_of(&gate_after);
-        let placeholder_gone = !has_placeholder(&dir, &unit)?;
+        let placeholder_gone = !has_placeholder(&dir, &cli.src, &unit)?;
 
         // A unit is done only when the placeholder is gone *and* the crate
         // still builds. Accepting "placeholder gone" alone let a model delete
@@ -633,10 +633,13 @@ fn fn_name_on(line: &str) -> Option<String> {
     re.captures(line).map(|c| c[1].to_string())
 }
 
-fn has_placeholder(dir: &Path, unit: &Unit) -> Result<bool> {
-    Ok(todo_functions(dir, "src")?
-        .iter()
-        .any(|u| u.name == unit.name))
+/// Whether the unit's placeholder is still there.
+///
+/// Takes `src` rather than assuming it: hardcoding `"src"` here while the work
+/// queue was built from `--src` would have made the done-check read a different
+/// tree than the one being worked on.
+fn has_placeholder(dir: &Path, src: &str, unit: &Unit) -> Result<bool> {
+    Ok(todo_functions(dir, src)?.iter().any(|u| u.name == unit.name))
 }
 
 fn measure(cli: &Cli, dir: &Path) -> Quality {

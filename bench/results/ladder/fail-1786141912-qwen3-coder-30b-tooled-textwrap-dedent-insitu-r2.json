@@ -1,0 +1,176 @@
+{
+  "model": "qwen3-coder:30b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "textwrap-dedent",
+  "tier": 2,
+  "category": [
+    "OWN"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 8,
+  "attributed_total": 15,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 16,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\",\"body\":\"    if s.is_empty() {\\n        return String::new();\\n    }\\n\\n    let mut lines = s.lines().peekable();\\n    let mut result = String::new();\\n\\n    // Find minimum leading whitespace in non-empty lines\\n    let min_indent = lines\\n        .clone()\\n        .filter(|line| !line.trim().is_empty())\\n        .map(|line| line.chars().take_while(|c| c.is_whitespace()).count())\\n        .min()\\n        .unwrap_or(0);\\n\\n    // Process each line\\n    for (idx, line) in lines.enumerate() {\\n        if idx > 0 {\\n            result.push('\\\\n');\\n"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\",\"body\":\"    if s.is_empty() {\\n        return String::new();\\n    }\\n\\n    let lines: Vec<&str> = s.lines().collect();\\n    \\n    // Find minimum leading whitespace in non-empty lines (considering tabs)\\n    let min_indent = lines\\n        .iter()\\n        .filter(|line| !line.trim().is_empty())\\n        .map(|line| {\\n            let mut count = 0;\\n            for c in line.chars() {\\n                if c.is_whitespace() {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\n            }\\n"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":280,\"end\":320}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":320,\"end\":341}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\",\"body\":\"    if s.is_empty() {\\n        return String::new();\\n    }\\n\\n    // Get all lines\\n    let lines: Vec<&str> = s.lines().collect();\\n    \\n    // Find the minimum leading whitespace that can be removed from non-empty lines\\n    let min_indent = lines\\n        .iter()\\n        .filter(|line| !line.trim().is_empty())\\n        .map(|line| line.chars().take_while(|c| c.is_whitespace()).count())\\n        .min()\\n        .unwrap_or(0);\\n\\n    // Process lines\\n    let mut result = String::new();\\n    for (idx, line) in lines.iter().enumerate("
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":200,\"end\":235}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":195,\"end\":205}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\",\"body\":\"    if s.is_empty() {\\n        return String::new();\\n    }\\n\\n    let lines: Vec<&str> = s.lines().collect();\\n    let mut result = String::new();\\n\\n    // Find minimum leading whitespace from non-empty lines\\n    let min_indent = lines\\n        .iter()\\n        .filter(|line| !line.trim().is_empty())\\n        .map(|line| {\\n            let mut count = 0;\\n            for c in line.chars() {\\n                if c.is_whitespace() {\\n                    count += 1;\\n                } else {\\n                    break;\\n                }\\"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"indent\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/indentation.rs\",\"function\":\"dedent\",\"body\":\"    if s.is_empty() {\\n        return String::new();\\n    }\\n\\n    let lines: Vec<&str> = s.lines().collect();\\n    let mut result = String::new();\\n\\n    // Find minimum leading whitespace from non-empty lines \\n    let min_indent = lines\\n        .iter()\\n        .filter(|line| !line.trim().is_empty())\\n        .map(|line| {\\n            line.chars().take_while(|c| c.is_whitespace()).count()\\n        })\\n        .min()\\n        .unwrap_or(0);\\n\\n    // Process each line\\n    for (idx, line) in lines.iter().enumerate() {\\n        if idx"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 154,
+  "signature": "pub fn dedent(s: &str) -> String",
+  "note": "&str vs String",
+  "attributed_failing": [
+    "doc::src/indentation.rs - indentation::dedent (line 82)",
+    "doc::src/lib.rs - (line 93)",
+    "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+    "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+    "tests/indent.rs::test_roundtrip_mixed",
+    "tests/indent.rs::test_roundtrip_spaces",
+    "tests/indent.rs::test_roundtrip_tabs"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/textwrap: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/textwrap/src/indentation.rs /home/clive/Documents/Projects/rust-katas/bench-work/textwrap/src/indentation.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/textwrap/src/indentation.rs\t2026-08-07 01:48:56.021348185 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/textwrap/src/indentation.rs\t2026-08-07 17:51:34.606679495 -0500\n@@ -92,58 +92,41 @@\n /// 3rd line\n /// \");\n /// ```\n+#[allow(unused_variables, unused_mut)]\n pub fn dedent(s: &str) -> String {\n-    let mut prefix = \"\";\n-    let mut lines = s.lines();\n-\n-    // We first search for a non-empty line to find a prefix.\n-    for line in &mut lines {\n-        let mut whitespace_idx = line.len();\n-        for (idx, ch) in line.char_indices() {\n-            if !ch.is_whitespace() {\n-                whitespace_idx = idx;\n-                break;\n-            }\n-        }\n-\n-        // Check if the line had anything but whitespace\n-        if whitespace_idx < line.len() {\n-            prefix = &line[..whitespace_idx];\n-            break;\n-        }\n+    if s.is_empty() {\n+        return String::new();\n     }\n \n-    // We then continue looking through the remaining lines to\n-    // possibly shorten the prefix.\n-    for line in &mut lines {\n-        let mut whitespace_idx = line.len();\n-        for ((idx, a), b) in line.char_indices().zip(prefix.chars()) {\n-            if a != b {\n-                whitespace_idx = idx;\n-                break;\n-            }\n-        }\n+    let lines: Vec<&str> = s.lines().collect();\n+    let mut result = String::new();\n \n-        // Check if the line had anything but whitespace and if we\n-        // have found a shorter prefix\n-        if whitespace_idx < line.len() && whitespace_idx < prefix.len() {\n-            prefix = &line[..whitespace_idx];\n+    // Find minimum leading whitespace from non-empty lines \n+    let min_indent = lines\n+        .iter()\n+        .filter(|line| !line.trim().is_empty())\n+        .map(|line| {\n+            line.chars().take_while(|c| c.is_whitespace()).count()\n+        })\n+        .min()\n+        .unwrap_or(0);\n+\n+    // Process each line\n+    for (idx, line) in lines.iter().enumerate() {\n+        if idx > 0 {\n+            result.push('\\n');\n         }\n-    }\n \n-    // We now go over the lines a second time to build the result.\n-    let mut result = String::new();\n-    for line in s.lines() {\n-        if line.starts_with(prefix) && line.chars().any(|c| !c.is_whitespace()) {\n-            let (_, tail) = line.split_at(prefix.len());\n-            result.push_str(tail);\n+        if line.trim().is_empty() {\n+            // For empty lines with only whitespace, we don't want to output anything (not even newline)\n+            // But actually looking at the tests, empty lines should still output a newline\n+            // but the content is empty. So we need to make sure we get it right.\n+            continue;\n+        } else {\n+            // Remove minimum indentation from non-empty lines  \n+            let start = min_indent.min(line.len());\n+            result.push_str(&line[start..]);\n         }\n-        result.push('\\n');\n-    }\n-\n-    if result.ends_with('\\n') && !s.ends_with('\\n') {\n-        let new_len = result.len() - 1;\n-        result.truncate(new_len);\n     }\n \n     result\n"
+}

@@ -1,0 +1,74 @@
+{
+  "model": "gemma4:12b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "textwrap-dedent",
+  "tier": 2,
+  "category": [
+    "OWN"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 15,
+  "collateral_broken": 0,
+  "compiles": true,
+  "turns": 4,
+  "tool_calls": [
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":85}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/indentation.rs\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/indentation.rs\",\"start\":40}"
+    }
+  ],
+  "stop": "timeout",
+  "wall_seconds": 300,
+  "signature": "pub fn dedent(s: &str) -> String",
+  "note": "&str vs String",
+  "attributed_failing": [
+    "doc::src/indentation.rs - indentation::dedent (line 82)",
+    "doc::src/lib.rs - (line 93)",
+    "src/lib.rs::indentation::tests::dedent_blank_line",
+    "src/lib.rs::indentation::tests::dedent_empty",
+    "src/lib.rs::indentation::tests::dedent_empty_line",
+    "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace",
+    "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+    "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+    "src/lib.rs::indentation::tests::dedent_multi_line",
+    "src/lib.rs::indentation::tests::dedent_preserve_no_terminating_newline",
+    "src/lib.rs::indentation::tests::dedent_tabbed_whitespace",
+    "src/lib.rs::indentation::tests::dedent_whitespace_line",
+    "tests/indent.rs::test_roundtrip_mixed",
+    "tests/indent.rs::test_roundtrip_spaces",
+    "tests/indent.rs::test_roundtrip_tabs"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/textwrap: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/textwrap/src/indentation.rs /home/clive/Documents/Projects/rust-katas/bench-work/textwrap/src/indentation.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/textwrap/src/indentation.rs\t2026-08-07 01:48:56.021348185 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/textwrap/src/indentation.rs\t2026-08-07 06:08:54.402823422 -0500\n@@ -92,61 +92,61 @@\n /// 3rd line\n /// \");\n /// ```\n+#[allow(unused_variables, unused_mut)]\n pub fn dedent(s: &str) -> String {\n-    let mut prefix = \"\";\n-    let mut lines = s.lines();\n+    todo!()\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n \n-    // We first search for a non-empty line to find a prefix.\n-    for line in &mut lines {\n-        let mut whitespace_idx = line.len();\n-        for (idx, ch) in line.char_indices() {\n-            if !ch.is_whitespace() {\n-                whitespace_idx = idx;\n-                break;\n-            }\n-        }\n-\n-        // Check if the line had anything but whitespace\n-        if whitespace_idx < line.len() {\n-            prefix = &line[..whitespace_idx];\n-            break;\n-        }\n-    }\n-\n-    // We then continue looking through the remaining lines to\n-    // possibly shorten the prefix.\n-    for line in &mut lines {\n-        let mut whitespace_idx = line.len();\n-        for ((idx, a), b) in line.char_indices().zip(prefix.chars()) {\n-            if a != b {\n-                whitespace_idx = idx;\n-                break;\n-            }\n-        }\n-\n-        // Check if the line had anything but whitespace and if we\n-        // have found a shorter prefix\n-        if whitespace_idx < line.len() && whitespace_idx < prefix.len() {\n-            prefix = &line[..whitespace_idx];\n-        }\n-    }\n-\n-    // We now go over the lines a second time to build the result.\n-    let mut result = String::new();\n-    for line in s.lines() {\n-        if line.starts_with(prefix) && line.chars().any(|c| !c.is_whitespace()) {\n-            let (_, tail) = line.split_at(prefix.len());\n-            result.push_str(tail);\n-        }\n-        result.push('\\n');\n-    }\n-\n-    if result.ends_with('\\n') && !s.ends_with('\\n') {\n-        let new_len = result.len() - 1;\n-        result.truncate(new_len);\n-    }\n \n-    result\n }\n \n #[cfg(test)]\n"
+}

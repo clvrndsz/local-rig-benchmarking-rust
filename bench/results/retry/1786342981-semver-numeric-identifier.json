@@ -1,0 +1,75 @@
+{
+  "model": "gemma4:26b-a4b-it-qat",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 140,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "finished",
+      "wall": 189,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 1305
+    },
+    {
+      "attempt": 3,
+      "passed": 32,
+      "total": 32,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 118,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1305
+    }
+  ],
+  "best": {
+    "passed": 32,
+    "total": 32,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

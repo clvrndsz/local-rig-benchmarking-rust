@@ -1,0 +1,92 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "cold",
+  "unit": "iterkata-second-line",
+  "tier": 1,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": false,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 4,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 7,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"second_line\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let lines: Vec<&str> = s.split('\\n').collect();\\n    lines.get(1)\",\"function\":\"second_line\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let lines: Vec<&str> = s.split('\\n').collect();\\n    lines.get(1)\",\"function\":\"second_line\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"let lines: Vec<&str> = s.split('\\n').collect();\\n    lines.get(1)\",\"function\":\"second_line\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let lines: Vec<&str> = s.split('\\n').collect();\\n    lines.get(1)\",\"function\":\"second_line\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"let lines: Vec<&str> = s.split('\\n').collect();\\n    lines.get(1)\",\"function\":\"second_line\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 176,
+  "signature": "pub fn second_line(s: &str) -> Option<&str>",
+  "note": "two .next() calls",
+  "attributed_failing": [
+    "src/lib.rs::tests::empty_input_has_no_lines_at_all",
+    "src/lib.rs::tests::one_line_has_no_second",
+    "src/lib.rs::tests::second_line_may_be_empty_string",
+    "src/lib.rs::tests::second_of_three_lines"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0762"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0762"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0762"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0762"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0762"
+    }
+  ],
+  "diff": "diff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-second-line/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-second-line/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-second-line/src/lib.rs\t2026-08-07 02:03:08.022317727 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-second-line/src/lib.rs\t2026-08-07 16:05:14.240784558 -0500\n@@ -3,8 +3,9 @@\n /// Return the second line of `s`, if there is one. No loops — only `.next()`.\n #[allow(unused_variables, unused_mut)]\n pub fn second_line(s: &str) -> Option<&str> {\n-    todo!()\n-\n+    let lines: Vec<&str> = s.split('\n+    ').collect();\n+    lines.get(1)\n }\n \n /// Return the first two chars of `s` (either may be missing). No loops — only `.next()`.\n"
+}

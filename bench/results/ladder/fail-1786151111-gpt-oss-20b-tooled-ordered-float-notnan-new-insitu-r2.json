@@ -1,0 +1,431 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "ordered-float-notnan-new",
+  "tier": 3,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 27,
+  "attributed_total": 28,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 45,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"function\":\"new\",\"in_impl\":\"\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1240,\"end\":1280}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"limit\":20,\"path\":\"src\",\"pattern\":\"trait FloatCore\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":0,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\"FloatCore\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\"new(\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":2,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\"FloatIsNan\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1420,\"path\":\"src/lib.rs\",\"start\":1365}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1450,\"path\":\"src/lib.rs\",\"start\":1420}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":2,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\"new_unchecked\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1310,\"path\":\"src/lib.rs\",\"start\":1270}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":200,\"path\":\"src/lib.rs\",\"start\":1}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"pattern\":\"is_nan\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\"is_infinite\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\"nan\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":1,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\"zero(\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\".is_nan\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":1,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\".sqrt\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\"NotNan::new\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1790,\"path\":\"src/lib.rs\",\"start\":1745}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"pattern\":\".is_infinite\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":1,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src\",\"pattern\":\"is_finite\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1070,\"path\":\"src/lib.rs\",\"start\":1020}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"new\",\"body\":\"if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"context\":1,\"glob\":\"**/*.rs\",\"ignoreCase\":false,\"limit\":20,\"literal\":true,\"path\":\"src/lib.rs\",\"pattern\":\"fn new(\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1285,\"path\":\"src/lib.rs\",\"start\":1255}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\",\"function\":\"new\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"    pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n        if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\\n    }\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\\n\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1275,\"path\":\"src/lib.rs\",\"start\":1258}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T> {\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n    if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\\n}\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n        if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\\n}\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1280,\"path\":\"src/lib.rs\",\"start\":1260}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n        if val.is_nan() {\\n            Err(FloatIsNan)\\n        } else {\\n            Ok(NotNan(val))\\n        }\\n}\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1280,\"path\":\"src/lib.rs\",\"start\":1258}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"limit\":10,\"offset\":1,\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"start\":1258,\"end\":1276}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1258,\"end\":1276}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1780,\"path\":\"src/lib.rs\",\"start\":1765}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"pub fn new(val: T) -> Result<Self, FloatIsNan> {\\n    if val.is_nan() {\\n        Err(FloatIsNan)\\n    } else {\\n        Ok(NotNan(val))\\n    }\\n}\",\"function\":\"new\",\"in_impl\":\"impl<T: FloatCore> NotNan<T>\",\"path\":\"src/lib.rs\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 411,
+  "signature": "pub fn new(val: T) -> Result<Self, FloatIsNan>",
+  "note": "std total_cmp fails these tests on purpose",
+  "attributed_failing": [
+    "doc::src/lib.rs - NotNan<T>::from_str (line 1804)"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs\t2026-08-07 01:49:05.765428181 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\t2026-08-07 22:26:33.893494894 -0500\n@@ -1261,10 +1261,12 @@\n     /// Create a `NotNan` value.\n     ///\n     /// Returns `Err` if `val` is NaN\n+    #[allow(unused_variables, unused_mut)]\n     pub fn new(val: T) -> Result<Self, FloatIsNan> {\n-        match val {\n-            ref val if val.is_nan() => Err(FloatIsNan),\n-            val => Ok(NotNan(val)),\n+        if val.is_nan() {\n+            Err(FloatIsNan)\n+        } else {\n+            Ok(NotNan(val))\n         }\n     }\n }\n"
+}

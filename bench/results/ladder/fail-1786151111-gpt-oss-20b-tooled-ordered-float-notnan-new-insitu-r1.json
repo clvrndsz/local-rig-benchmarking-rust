@@ -1,0 +1,431 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "ordered-float-notnan-new",
+  "tier": 3,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": true,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 28,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 42,
+  "tool_calls": [
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"\",\"pattern\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1200,\"end\":1300}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"NotNan::new(\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"NotNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"#[test]\",\"regex\":false}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"\",\"pattern\":\"tests\"}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"limit\":200,\"path\":\"tests\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"tests/test.rs\",\"line_start\":1,\"line_end\":400}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"is_nan\",\"regex\":false}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":450,\"path\":\"src/lib.rs\",\"start\":1}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"NotNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"pattern\":\"Error\",\"path\":\"src\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"Float\",\"regex\":false}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"\",\"pattern\":\"Error\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"FloatIsNaN\",\"regex\":false}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1400,\"path\":\"src/lib.rs\",\"start\":1200}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1400,\"path\":\"src/lib.rs\",\"start\":1380}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"FloatIsNaN\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"FloatIs\",\"regex\":false}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"limit\":200,\"path\":\"src\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNaN\",\"regex\":false}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":1700,\"path\":\"src/lib.rs\",\"start\":1600}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNan =\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"enum\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"Cargo.toml\",\"line_start\":1,\"line_end\":200}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"nan()\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"float_is_nan\",\"regex\":false}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":800,\"path\":\"src/lib.rs\",\"start\":500}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"struct\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"mod \",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"float_is_nan\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIsNaN\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"FloatIs\",\"regex\":false}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"enum \",\"regex\":false}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 295,
+  "signature": "pub fn new(val: T) -> Result<Self, FloatIsNan>",
+  "note": "std total_cmp fails these tests on purpose",
+  "attributed_failing": [
+    "doc::src/lib.rs - NotNan (line 1208)",
+    "doc::src/lib.rs - NotNan (line 1219)",
+    "doc::src/lib.rs - NotNan<T>::from_str (line 1804)",
+    "tests/test.rs::add",
+    "tests/test.rs::hash_zero_and_neg_zero_to_the_same_hc_not_nan32",
+    "tests/test.rs::not_nan32_calculate_correctly",
+    "tests/test.rs::not_nan32_compare_regular_floats",
+    "tests/test.rs::not_nan32_fail_when_constructing_with_nan",
+    "tests/test.rs::not_nan32_from_primitive",
+    "tests/test.rs::not_nan32_num",
+    "tests/test.rs::not_nan32_num_cast",
+    "tests/test.rs::not_nan32_signed",
+    "tests/test.rs::not_nan32_to_primitive",
+    "tests/test.rs::not_nan64_calculate_correctly",
+    "tests/test.rs::not_nan64_compare_regular_floats",
+    "tests/test.rs::not_nan64_fail_when_constructing_with_nan",
+    "tests/test.rs::not_nan64_from_primitive",
+    "tests/test.rs::not_nan64_num",
+    "tests/test.rs::not_nan64_num_cast",
+    "tests/test.rs::not_nan64_one",
+    "tests/test.rs::not_nan64_signed",
+    "tests/test.rs::not_nan64_sum_product",
+    "tests/test.rs::not_nan64_to_primitive",
+    "tests/test.rs::not_nan64_zero",
+    "tests/test.rs::not_nan_panic_safety",
+    "tests/test.rs::not_nan_usage_in_const_context",
+    "tests/test.rs::test_pow_works",
+    "tests/test.rs::widen_f32_to_f64"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/ordered-float/src/lib.rs\t2026-08-07 01:49:05.765428181 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/ordered-float/src/lib.rs\t2026-08-07 22:14:48.528173667 -0500\n@@ -1261,11 +1261,11 @@\n     /// Create a `NotNan` value.\n     ///\n     /// Returns `Err` if `val` is NaN\n+    #[allow(unused_variables, unused_mut)]\n     pub fn new(val: T) -> Result<Self, FloatIsNan> {\n-        match val {\n-            ref val if val.is_nan() => Err(FloatIsNan),\n-            val => Ok(NotNan(val)),\n-        }\n+        todo!()\n+\n+\n     }\n }\n \n"
+}

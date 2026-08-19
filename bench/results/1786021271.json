@@ -1,0 +1,59 @@
+[
+  {
+    "model": "qwen3:8b",
+    "task": "hex",
+    "track": "construction",
+    "arm": "tooled",
+    "run": 1,
+    "units": "crate",
+    "units_requested": "crate",
+    "repair_skill": false,
+    "guidance_injections": 0,
+    "guidance_codes": [],
+    "solved": false,
+    "valid": true,
+    "invalid_reason": null,
+    "compiles": true,
+    "tests_passed": 24,
+    "tests_failed": 3,
+    "test_ratio": 0.8888888888888888,
+    "placeholders_left": 0,
+    "clippy_clean": false,
+    "pedantic_before": null,
+    "pedantic_after": null,
+    "turns": 11,
+    "sessions": 0,
+    "units_total": 0,
+    "units_solved": 0,
+    "restored_from_snapshot": false,
+    "tool_calls": {
+      "fill_fn": 7,
+      "list_todos": 2,
+      "rust_gate": 1
+    },
+    "gate_invocations": 8,
+    "edits_attempted": 7,
+    "edits_succeeded": 6,
+    "edits_before_first_gate": 0,
+    "edit_to_gate_ratio": 0.875,
+    "read_before_edit_violations": 7,
+    "peek_attempts": 0,
+    "tool_errors": 1,
+    "tool_error_kinds": {
+      "fill_fn": 1
+    },
+    "tokens_in": 18183,
+    "tokens_out": 3450,
+    "smells": {
+      "as_cast": 1
+    },
+    "files_changed": 1,
+    "features_present": [],
+    "features_missing": [],
+    "wall_seconds": 332.096357643,
+    "timed_out": false,
+    "wedged": false,
+    "control_expected": null,
+    "control_ok": null
+  }
+]

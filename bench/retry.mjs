@@ -35,7 +35,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUnits } from "./units-read.mjs";
 import { buildDigest, attemptBodies, lastAppliedIndex } from "./attempt-digest.mjs";
+import { budgetFor, explain } from "./model-budget.mjs";
 import { resetWork, scoreCell, snapshot, restore, better, rankOf, compactTranscript, runGuardedPi } from "./cell-lib.mjs";
+import { REF, WORK as WORK_DEFAULT } from "./paths.mjs";
 
 /**
  * Reset AND gut. `bench-units` sits at the `answers` tag — HEAD is the
@@ -107,10 +109,17 @@ const UNIT = arg("unit");
  * and crate re-reading eight times instead of twice, and buys nothing for it.
  *
  * It also loses on the axis it was designed to win. FLAT8 exists to stop
- * context growing by never iterating in-session — but the DIGEST grows across
- * eight attempts instead, and for verbose models that is worse than the
- * in-session growth it replaced. `length` stops, sessions hitting the 32,768
- * wall:
+ * context growing by never iterating in-session — and it does; the growth moves
+ * into the SEED instead, 4,034 -> 12,090 tokens across the eight attempts,
+ * while in-session growth stays flat at ~5,000.
+ *
+ * CORRECTED 2026-08-10: this comment used to blame the digest for the length
+ * stops below. It is not the cause. All 144 length stops in the corpus are
+ * `input + output = 32768` — one budget shared with generation — and the two
+ * models carrying the LARGEST digests never die at all. qwen3.6 dies on 63% of
+ * its attempt-1 sessions, where the digest is zero by construction. See
+ * `bench/ctx-budget.mjs`, `bench/model-budget.mjs`, and OPEN ISSUE 10 in
+ * RESTART.md. `length` stops, sessions hitting the 32,768 wall:
  *
  *   qwen3.6:35b-a3b   FLAT8 69/111 (62%)   WIDE2 18/34 (53%)
  *   gemma4:26b        FLAT8 32/86  (37%)   WIDE2  4/16 (25%)
@@ -139,8 +148,7 @@ const WEDGE = Number(arg("wedge-secs", 300));
 const STOP_STALE = !argv.includes("--no-stop-if-stale");
 const DRY = argv.includes("--dry");
 
-const REF = join(process.env.HOME, "Documents/Projects/rust-katas/bench-units");
-const WORK = arg("work", join(process.env.HOME, "Documents/Projects/rust-katas/bench-work"));
+const WORK = arg("work", WORK_DEFAULT);
 const OUT = join(HERE, "results", "retry");
 mkdirSync(OUT, { recursive: true });
 
@@ -153,12 +161,25 @@ const dir = join(WORK, crate);
 const stamp = Math.floor(Date.now() / 1000);
 const best = join(OUT, `best-${stamp}-${UNIT}`);
 
-const runPi = (prompt, transcript) =>
+const runPi = (prompt, transcript, stats) =>
   runGuardedPi({
     dir, prompt, transcript, model: MODEL, provider: PROVIDER, tools: TOOLS,
     timeoutSecs: TIMEOUT, maxEdits: MAX_EDITS, cellEdits: CELL_EDITS,
-    stuck: STUCK, wedge: WEDGE,
+    stuck: STUCK, wedge: WEDGE, stats,
   });
+
+/**
+ * What this model can be handed before its own output no longer fits.
+ *
+ * Set BEFORE any digest is built, because `buildDigest` reads
+ * DIGEST_MAX_TOKENS at call time. The old value was a flat 12,000 with no
+ * relation to the window, the model, or how much the model generates — which
+ * is how qwen3.6 came to be run 48 times in a window it cannot finish a turn
+ * in. Nine minutes of preflight removed two models from a 16-hour sweep; this
+ * costs nothing and removes a 16-hour sweep's worth of uninterpretable cells.
+ */
+const BUDGET = budgetFor(MODEL);
+if (!process.env.DIGEST_MAX_TOKENS) process.env.DIGEST_MAX_TOKENS = String(BUDGET.digestMax);
 
 // A sweep is driven by ladder.mjs against bench-work. Running here at the same
 // time would rsync over a crate a live cell is editing and silently corrupt
@@ -182,6 +203,18 @@ if (sweeping && WORK.includes("bench-work") && !argv.includes("--force")) {
 console.log(`retry: ${MODEL} / ${UNIT} / up to ${ATTEMPTS} attempts`);
 console.log(`guards: ${MAX_EDITS} edits/function, ${CELL_EDITS}/attempt, halt after ${STUCK} identical gate results, wedge ${WEDGE}s, wall ${TIMEOUT}s${STOP_STALE ? ", stop chain when an attempt adds nothing new" : ""}`);
 console.log(`crate: ${crate}   attributed tests: ${u.attributed.length}`);
+console.log(`budget: ${explain(BUDGET)}`);
+if (!BUDGET.measured) {
+  console.log("  (no measured output profile for this model — run one cell and add it to bench/model-budget.mjs)");
+}
+if (!BUDGET.feasible && !argv.includes("--force")) {
+  console.error(
+    `\nREFUSING: ${MODEL} generates more than this window can hold.\n` +
+    "  Every session would be truncated mid-turn and scored as a failure to edit.\n" +
+    "  Raise the window, pick a less verbose model, or --force to measure it anyway.",
+  );
+  process.exit(4);
+}
 if (DRY) {
   // The do-nothing floor. If this is not 0/N the unit or the scorer is broken,
   // and every number the loop produces afterwards is meaningless.
@@ -225,6 +258,13 @@ for (let n = 1; n <= ATTEMPTS; n++) {
       .replaceAll("{{FILE}}", u.file)
       .replaceAll("{{LINE}}", String(u.line))
       .replaceAll("{{FN}}", u.function)
+      // The prompt used to hardcode "FIVE" while the harness enforced whatever
+      // --max-edits said, so a WIDE2 run told the model five and gave it four
+      // — and the tool own attempt message reported four. A budget the model is
+      // told that disagrees with the one enforced is the `all gates passed`
+      // defect again. Substituted from the same constants that enforce it.
+      .replaceAll("{{BUDGET}}", String(MAX_EDITS))
+      .replaceAll("{{CELL_BUDGET}}", String(CELL_EDITS))
     + (digest ? `\n\n---\n\n# Carried forward from your earlier attempts\n\n${digest}` : "");
   writeFileSync(join(OUT, `${stamp}-${UNIT}-a${n}.prompt.md`), prompt);
 
@@ -238,7 +278,21 @@ for (let n = 1; n <= ATTEMPTS; n++) {
   // Count ALL prior bodies, not unique ones: the digest numbers every entry
   // it lists, repeats included, so these two must agree.
   process.env.RUST_FILL_PRIOR_EDITS = String(attemptBodies(transcripts).length);
-  const stop = await runPi(prompt, transcript);
+  // The digest ladder bottoms out rather than cutting gate output — measured on
+  // a 5-attempt glob-matches-from chain it floors at ~3,171 tokens however small
+  // the budget. So the budget is a target, not a cap, and a seed can exceed it.
+  // Say so when it happens: a preflight number that silently is not honoured is
+  // the same defect as a gate that prints "all gates passed".
+  const seedTokens = digest ? Math.round(digest.length / 4) : 0;
+  if (seedTokens > BUDGET.digestMax) {
+    console.log(
+      `  NOTE: seed is ${seedTokens} tok against a digest budget of ${BUDGET.digestMax} — ` +
+      "the ladder cannot compact further without cutting compiler output. " +
+      "Expect truncation for this model.",
+    );
+  }
+  const stats = {};
+  const stop = await runPi(prompt, transcript, stats);
   const wall = Math.round((Date.now() - t0) / 1000);
   // Strip the token stream before the digest reads it, and before 360 of these
   // accumulate on disk.
@@ -263,11 +317,18 @@ for (let n = 1; n <= ATTEMPTS; n++) {
 
   log.push({ attempt: n, ...s, collateral: s.collateral.length, kept, stop, wall,
              edits: bodies.length, newBodies: fresh,
-             digestTokens: digest ? Math.round(digest.length / 4) : 0 });
+             digestTokens: seedTokens,
+             // Recorded per attempt so the next analysis does not have to
+             // re-parse 2,500 transcripts to ask whether the window was the
+             // reason. `lengthStops > 0` means this attempt was cut off.
+             lengthStops: stats.lengthStops ?? 0,
+             peakInput: stats.peakInput ?? 0,
+             maxOutput: stats.maxOutput ?? 0 });
   console.log(
     `[a${n}] ${s.passed}/${s.total}  compiles=${s.compiles}  collateral=${s.collateral.length}` +
     `  ${kept ? "KEPT (new best)" : "rolled back"}  ${bodies.length} edits (${fresh} new)` +
-    `  seed ${digest ? Math.round(digest.length / 4) : 0} tok  ${wall}s  ${stop}`,
+    `  seed ${seedTokens} tok  ${wall}s  ${stop}` +
+    (stats.lengthStops ? `  *** ${stats.lengthStops} TRUNCATED (peak in ${stats.peakInput}, max out ${stats.maxOutput}) ***` : ""),
   );
   if (s.solved) { console.log(`\nSOLVED on attempt ${n}`); break; }
   // An attempt that produced nothing it had not already tried will not produce

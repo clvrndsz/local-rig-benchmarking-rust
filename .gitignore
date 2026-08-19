@@ -16,3 +16,7 @@ bench/results/**/best-*/
 
 # Per-cell gate baselines, written into the working crate at reset.
 .rg-baseline.json
+
+# Built by katas/bootstrap.sh — clones of upstream crates plus working copies.
+# Reproducible from katas/UPSTREAM pins and katas/sources; several GB.
+/katas-build/

@@ -1,0 +1,75 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "textwrap-dedent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 7,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "doc::src/indentation.rs - indentation::dedent (line 82)",
+        "doc::src/lib.rs - (line 93)",
+        "src/lib.rs::indentation::tests::dedent_empty_line",
+        "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+        "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+        "tests/indent.rs::test_roundtrip_mixed",
+        "tests/indent.rs::test_roundtrip_spaces",
+        "tests/indent.rs::test_roundtrip_tabs"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 104,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 8,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "doc::src/indentation.rs - indentation::dedent (line 82)",
+        "doc::src/lib.rs - (line 93)",
+        "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+        "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+        "tests/indent.rs::test_roundtrip_mixed",
+        "tests/indent.rs::test_roundtrip_spaces",
+        "tests/indent.rs::test_roundtrip_tabs"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 204,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 3213
+    }
+  ],
+  "best": {
+    "passed": 8,
+    "total": 15,
+    "collateral": [],
+    "failing": [
+      "doc::src/indentation.rs - indentation::dedent (line 82)",
+      "doc::src/lib.rs - (line 93)",
+      "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+      "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+      "tests/indent.rs::test_roundtrip_mixed",
+      "tests/indent.rs::test_roundtrip_spaces",
+      "tests/indent.rs::test_roundtrip_tabs"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

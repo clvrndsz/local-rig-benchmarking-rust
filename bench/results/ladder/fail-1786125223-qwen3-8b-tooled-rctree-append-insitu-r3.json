@@ -1,0 +1,106 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "rctree-append",
+  "tier": 5,
+  "category": [
+    "OWN"
+  ],
+  "contaminated": true,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 9,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"append\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let new_child = new_child.borrow_mut();\\n\\n    // Link the new child to the current node's last child\\n    let last_child = self.last_child();\\n    if let Some(last_child) = last_child {\\n        last_child.next_sibling = Some(Rc::clone(&new_child));\\n        new_child.prev_sibling = Some(Rc::clone(&last_child));\\n    }\\n\\n    // Set the new child's parent to this node\\n    new_child.parent = Some(Rc::clone(self));\\n\\n    // Return self to allow chaining\\n    self\",\"function\":\"append\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"append\",\"path\":\"src/lib.rs\",\"body\":\"let new_child = new_child.borrow_mut();\\n\\n    let last_child = self.last_child();\\n    if let Some(last_child) = last_child {\\n        let last_child_data = last_child.borrow_mut();\\n        last_child_data.next_sibling = Some(new_child);\\n        new_child.prev_sibling = Some(last_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    } else {\\n        let self_data = self.borrow_mut();\\n        self_data.first_child = Some(new_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    }\\n\\n    // Return self "
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let new_child = new_child.borrow_mut();\\n\\n    let last_child = self.last_child();\\n    if let Some(last_child) = last_child {\\n        let last_child_data = last_child.borrow_mut();\\n        last_child_data.next_sibling = Some(new_child);\\n        new_child.prev_sibling = Some(last_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    } else {\\n        let self_data = self.borrow_mut();\\n        self_data.first_child = Some(new_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    }\\n\\n    // Return self to allow chaining\\n    self\",\"function\":"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"let new_child = new_child.borrow_mut();\\n\\n    let last_child = self.last_child();\\n    if let Some(last_child) = last_child {\\n        let last_child_data = last_child.borrow_mut();\\n        last_child_data.next_sibling = Some(new_child);\\n        new_child.prev_sibling = Some(last_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    } else {\\n        let self_data = self.borrow_mut();\\n        self_data.first_child = Some(new_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    }\\n\\n    // Return self to allow chaining\\n "
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let new_child = new_child.borrow_mut();\\n\\n    let last_child = self.last_child();\\n    if let Some(last_child) = last_child {\\n        let last_child_data = last_child.borrow_mut();\\n        last_child_data.next_sibling = Some(new_child);\\n        new_child.prev_sibling = Some(last_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    } else {\\n        let self_data = self.borrow_mut();\\n        self_data.first_child = Some(new_child);\\n        new_child.parent = Some(Rc::downgrade(&self.link));\\n    }\\n\\n    // Return self to allow chaining\\n    self\",\"function\":"
+    }
+  ],
+  "stop": "no-progress",
+  "wall_seconds": 290,
+  "signature": "pub fn append(&self, new_child: Node<T>)",
+  "note": "Rc/Weak/RefCell borrow-scope surgery",
+  "attributed_failing": [
+    "tests/tests.rs::children_1",
+    "tests/tests.rs::children_2",
+    "tests/tests.rs::drop_keeps_strong_refs",
+    "tests/tests.rs::it_works",
+    "tests/tests.rs::make_copy_1",
+    "tests/tests.rs::make_deep_copy_1",
+    "tests/tests.rs::stack_overflow",
+    "tests/tests.rs::traverse_1",
+    "tests/tests.rs::traverse_2"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0615"
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/rctree: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/rctree/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/rctree/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/rctree/src/lib.rs\t2026-08-07 01:49:16.819519433 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/rctree/src/lib.rs\t2026-08-07 15:57:42.801610452 -0500\n@@ -266,35 +266,26 @@\n     /// # Panics\n     ///\n     /// Panics if the node, the new child, or one of their adjoining nodes is currently borrowed.\n+    #[allow(unused_variables, unused_mut)]\n     pub fn append(&self, new_child: Node<T>) {\n-        assert!(*self != new_child, \"a node cannot be appended to itself\");\n+    let new_child = new_child.borrow_mut();\n \n-        let mut self_borrow = self.0.borrow_mut();\n-        let mut last_child_opt = None;\n-        {\n-            let mut new_child_borrow = new_child.0.borrow_mut();\n-            new_child_borrow.detach();\n-            new_child_borrow.parent = Some(Rc::downgrade(&self.0));\n-            if let Some(last_child_weak) = self_borrow.last_child.take() {\n-                if let Some(last_child_strong) = last_child_weak.upgrade() {\n-                    new_child_borrow.previous_sibling = Some(last_child_weak);\n-                    last_child_opt = Some(last_child_strong);\n-                }\n-            }\n-            self_borrow.last_child = Some(Rc::downgrade(&new_child.0));\n-        }\n-\n-        if let Some(last_child_strong) = last_child_opt {\n-            let mut last_child_borrow = last_child_strong.borrow_mut();\n-            debug_assert!(last_child_borrow.next_sibling.is_none());\n-            last_child_borrow.next_sibling = Some(new_child.0);\n-        } else {\n-            // No last child\n-            debug_assert!(self_borrow.first_child.is_none());\n-            self_borrow.first_child = Some(new_child.0);\n-        }\n+    let last_child = self.last_child();\n+    if let Some(last_child) = last_child {\n+        let last_child_data = last_child.borrow_mut();\n+        last_child_data.next_sibling = Some(new_child);\n+        new_child.prev_sibling = Some(last_child);\n+        new_child.parent = Some(Rc::downgrade(&self.link));\n+    } else {\n+        let self_data = self.borrow_mut();\n+        self_data.first_child = Some(new_child);\n+        new_child.parent = Some(Rc::downgrade(&self.link));\n     }\n \n+    // Return self to allow chaining\n+    self\n+}\n+\n     /// Prepends a new child to this node, before existing children.\n     ///\n     /// # Panics\n"
+}

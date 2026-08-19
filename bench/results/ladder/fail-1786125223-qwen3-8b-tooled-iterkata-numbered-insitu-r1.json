@@ -1,0 +1,83 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-numbered",
+  "tier": 2,
+  "category": [
+    "API"
+  ],
+  "contaminated": false,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 4,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 6,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/ex02_drive.rs\",\"function\":\"numbered\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).trim_end().to_string() + line).collect()\",\"function\":\"numbered\",\"path\":\"src/ex02_drive.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split('\\\\n').enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).trim_end().to_string() + line).collect()\",\"function\":\"numbered\",\"path\":\"src/ex02_drive.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/ex02_drive.rs\",\"body\":\"s.split(\\\"\\\\n\\\").enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).trim_end().to_string() + line).collect()\",\"function\":\"numbered\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.split(\\\"\\\\n\\\").enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).trim_end().to_string() + line).collect()\",\"function\":\"numbered\",\"path\":\"src/ex02_drive.rs\"}"
+    }
+  ],
+  "stop": "no-progress",
+  "wall_seconds": 106,
+  "signature": "pub fn numbered(s: &str) -> Vec<String>",
+  "note": "enumerate counts from zero, output is 1-based",
+  "attributed_failing": [
+    "src/lib.rs::ex02_drive::tests::blank_lines_are_still_lines",
+    "src/lib.rs::ex02_drive::tests::empty_input_gives_empty_vec",
+    "src/lib.rs::ex02_drive::tests::numbers_are_one_based",
+    "src/lib.rs::ex02_drive::tests::single_line"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex02_drive.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex02_drive.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex02_drive.rs\t2026-08-07 01:48:50.263301111 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex02_drive.rs\t2026-08-07 13:18:21.785044230 -0500\n@@ -1,11 +1,9 @@\n //! ex02 — let a consumer drive the cursor: `map` + `collect`.\n \n /// Number every line, output 1-based: \"1: <line>\", \"2: <line>\", ...\n+#[allow(unused_variables, unused_mut)]\n pub fn numbered(s: &str) -> Vec<String> {\n-    s.lines()\n-        .enumerate()\n-        .map(|(i, line)| format!(\"{}: {line}\", i + 1))\n-        .collect()\n+    s.split(\"\\n\").enumerate().map(|(i, line)| format!(\"{}: \", i + 1).trim_end().to_string() + line).collect()\n }\n \n /// Uppercase every char and collect the result into one String.\n"
+}

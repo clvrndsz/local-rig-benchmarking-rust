@@ -1,0 +1,36 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "rctree-append",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 9,
+      "total": 9,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 153,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 11693,
+      "maxOutput": 502
+    }
+  ],
+  "best": {
+    "passed": 9,
+    "total": 9,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

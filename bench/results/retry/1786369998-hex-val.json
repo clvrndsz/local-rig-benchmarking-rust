@@ -1,0 +1,33 @@
+{
+  "model": "gemma4:26b-a4b-it-qat",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 231,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

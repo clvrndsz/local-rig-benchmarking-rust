@@ -1,0 +1,46 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "iterkata-sum-of-evens",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 4,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::ex03_chain::tests::all_odd_is_zero",
+        "src/lib.rs::ex03_chain::tests::empty_slice_sums_to_zero",
+        "src/lib.rs::ex03_chain::tests::negative_evens_count_too",
+        "src/lib.rs::ex03_chain::tests::sums_only_the_evens"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "timeout",
+      "wall": 20,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 0,
+      "maxOutput": 0
+    }
+  ],
+  "best": {
+    "passed": 0,
+    "total": 4,
+    "collateral": [],
+    "failing": [
+      "src/lib.rs::ex03_chain::tests::all_odd_is_zero",
+      "src/lib.rs::ex03_chain::tests::empty_slice_sums_to_zero",
+      "src/lib.rs::ex03_chain::tests::negative_evens_count_too",
+      "src/lib.rs::ex03_chain::tests::sums_only_the_evens"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

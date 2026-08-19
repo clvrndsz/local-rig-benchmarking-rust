@@ -1,167 +1,128 @@
-> **New here?** Read [PROJECT.md](PROJECT.md) for what this is and how it fits together.
+# Which local model actually writes correct Rust?
 
-# rust-gate
+A benchmark, and the tools it needed. Five local models were run against 20 real
+Rust functions gutted to `todo!()`, with the compiler in the loop and a fixed
+edit budget, scored on tests that were **measured** to depend on the missing
+body — so a model that does nothing scores zero rather than 67%.
 
-A verification gate for generated Rust. Runs the cargo toolchain against a
-workspace and reports the result in a form small enough to hand straight back to
-a model.
+| model | solved | edits | wall | s/solve |
+|---|---|---|---|---|
+| `gpt-oss:20b` | **35/48** | 75 | 5.1 h | 521 |
+| `gemma4:26b-a4b-it-qat` | 34/48 | 79 | 12.5 h | 1321 |
+| `qwen3.6:35b-a3b` | 29/48 | 61 | 18.5 h | 2298 |
+| `qwen3-coder:30b` | 25/48 | 245 | 3.8 h | 542 |
+| `qwen3:8b` | 11/48 | 264 | 8.0 h | 2628 |
 
-The problem it solves: raw `cargo check` output on a broken workspace is
-thousands of lines of repetition, dependency noise, and rendered ASCII art.
-Feeding that into a context window makes the model *worse* at repairing the
-code. `rust-gate` extracts the error code, the message, the location, a few
-lines of surrounding source, and the compiler's own suggestion — and drops
-everything else.
+240 chains, on a single RTX 3060. **[RESULTS.md](RESULTS.md)** has the per-unit
+breakdown, the chain-shape A/B, the models that were excluded and why, and the
+caveats. **[SETUP.md](SETUP.md)** is the exact instrument.
 
-## Usage
+## What the numbers say
 
-```sh
-rust-gate                      # fast tier: cargo check only
-rust-gate --tier full          # policy, fmt, check, test, clippy
-rust-gate --format json        # structured output for a harness
-```
+**Model size does not predict tool use.** `qwen3:8b` at 5 GB drove the agent loop
+correctly while `qwen3-coder:30b` at 19 GB emitted its calls as literal text.
+`ollama show` reporting `tools` was true for two models that then failed to emit
+a single structured call. Test the loop, not the spec sheet.
 
-Exit codes: `0` all gates passed, `1` a gate failed, `2` the tool itself failed.
+**There is a wall at about 73 reference lines and nothing crosses it.**
+`glob-matches-from` is 0/30 across every model and both chain shapes;
+`heck-transform` is 1/30. The cliff cuts across assigned difficulty tiers — a
+tier-2 unit at 48 lines, a tier-5 at 24 — which is what makes it a property of
+the task rather than of the labelling.
 
-### Output
+**Edit count is a distress signal, not an effort signal.** Solved cells take
+about one edit, in every model measured. The two models that spent the most edits
+solved the least.
 
-```
-GATE check FAILED (252ms)
+**The biggest single defect found was in the harness, not in any model.**
+`rust-gate` printed "all gates passed" after running `cargo check` alone, so
+models reported passing tests they had never run — 53% of one model's failures.
+Every number measured before that fix is void and quarantined in
+`bench/FINDINGS-prefix.md`. This is why the repo leads with how the instrument is
+verified, and why `--dry` runs before anything else.
 
-error[E0502] cannot borrow `self.items` as mutable because it is also borrowed as immutable
-  src/lib.rs:16:9
-    14 |     pub fn drain_bad(&mut self) -> u32 {
-    15 |         let first = self.items.values().next().unwrap();
-  > 16 |         self.items.clear();
-    17 |         first.qty
-  ^ mutable borrow occurs here
-  also: src/lib.rs:15 immutable borrow occurs here
-  also: src/lib.rs:17 immutable borrow later used here
-  [4 errors, 0 warnings]
+## The tools
 
-RESULT: FAIL
-```
+Four, each built against an observed failure. Two more were built, measured, and
+deleted.
 
-Both halves of the borrow, in about fifteen lines. `--format text` adds a
-summary header and lists passing gates; `--format model` shows only what needs
-acting on.
+**`rust-gate`** — the verification layer, and useful on its own. Five gates over
+a workspace (policy, fmt, check, test, clippy) whose real job is **diagnostic
+compaction**: raw cargo output on a broken workspace is thousands of lines of
+repetition and rendered ASCII art, and feeding that to a model makes it *worse*
+at repair. The gate emits the error code, the message, the location, a few lines
+of source, and rustc's own suggestion. It also inlines type declarations rustc
+merely points at, and suppresses warnings that describe the stub rather than the
+code. See [docs/rust-gate.md](docs/rust-gate.md).
 
-## Design notes
+**`bench/retry.mjs`** — the measurement. N fresh sessions per function, each
+handed a **digest** of what previous attempts tried and what the compiler said,
+rather than an accumulated context. Between attempts the best state so far is
+restored, so a later attempt cannot destroy an earlier one — measured necessity:
+one unit hit 27/28 across seven cells and lost it.
 
-**Gate ordering and short-circuiting.** Cheap independent checks (policy, fmt)
-run first, then `check` as the fail-fast compile gate. If `check` fails, `test`
-and `clippy` are skipped — they would rediscover the same errors and bury them
-in duplicates.
+**`bench/ladder.mjs`** — the same loop across all 20 units, two modes, N repeats.
 
-**Timeouts are mandatory, not optional.** Generated worker loops and channel
-code deadlock. Every command runs in its own process group and is SIGKILLed as a
-group on timeout; killing only the cargo pid leaves the hung test binary alive.
-On a test timeout the gate runs `cargo test -- --list` and diffs against the
-tests that reported, so it can name what never returned rather than shrugging.
+**`rust-drive`** — fills a crate's `todo!()` functions by running one agent
+session *per function*, because the model cannot be trusted to decide when the
+job is done. It stopped early with work outstanding and context to spare, and
+rewording the prompt did not fix it, because it is a termination problem rather
+than a comprehension one.
 
-**Baselines vs. scope.** These sound similar and mean opposite things.
+**`bench/extensions/`** — the agent tools themselves. `fill_fn` takes a function
+*name* and a *body* and splices it in; the model never edits, because writing a
+body is the one thing a small code model reliably does well. A body whose
+delimiters do not balance is **refused**, not written — models run out of output
+budget mid-expression, and one run sent a body ending `Ok(()` that was spliced
+verbatim and destroyed a state with 26 of 27 tests passing.
 
-- `--baseline` records diagnostics that already existed before the model
-  touched anything. If a run fails but *every* diagnostic is baselined, the gate
-  **passes** — nothing new was introduced.
-- `scope` in the config hides diagnostics outside the paths you care about. A
-  scope-filtered failure stays **failed**: hiding a failure does not excuse it.
+Two primitives were deleted after measurement: `rust_patch` needed byte-exact
+matching, and `replace_lines` needed the model to track line drift across calls
+— `qwen3:8b` called it 72 times without re-reading and duplicated a test module
+three times. **For small models, fewer stateless tools beat more flexible ones.**
 
-Baselines are what make this usable inside a large upstream crate you did not
-write. Generate one with `--write-baseline <path>`.
-
-**Deduplication.** The same error reported for `lib` and `lib test` collapses to
-one entry with `(x2)`. Property-testing harnesses re-run failing cases and
-reprint the same panic several times; those collapse too. Thread ids are
-stripped because they change every run.
-
-## Configuration
-
-`rust-gate.toml`, discovered by walking up from the cwd:
-
-```toml
-[gate]
-# Real crates need real quirks.
-manifest_path = "embassy-sync/Cargo.toml"
-timeout_secs = 300
-test_timeout_secs = 120
-features = ["bundled"]
-target_args = ["--lib", "--tests"]   # default is --all-targets
-test_filter = "layout::"
-test_args = ["--no-fail-fast"]
-scope = ["src/"]              # only report diagnostics under these prefixes
-env = { RUSTUP_TOOLCHAIN = "stable" }
-
-[policy]
-allowed_dependencies = ["tokio", "serde", "axum"]   # empty disables the check
-forbid_patterns = ["todo!", "unimplemented!", "#[ignore]"]
-forbid_unsafe = false
-scan_paths = ["src"]
-```
-
-The placeholder scan blanks out string and char literals before matching, so
-`"todo!"` appearing as data is not a violation. It is line-scoped, so a literal
-spanning multiple lines is not tracked — acceptable for a lint-grade check.
-
-`target_args` matters more than it looks: the default `--all-targets` drags in
-benches, and a bench carrying `#![feature(test)]` fails the gate on stable even
-when the library under test is perfect.
-
-## rust-drive
-
-Fills a crate's `todo!()` functions by running **one pi session per function**
-rather than one per crate.
+## Reproduce it
 
 ```sh
-rust-drive --list                          # the work queue, no model involved
-rust-drive --model qwen3:8b --attempts 2    # drive it
+cargo install --path .                  # rust-gate must be on PATH
+export RUST_KATAS=~/katas
+./katas/bootstrap.sh                    # clone upstream at pinned commits, build the units
+cp bench/extensions/*.ts ~/.pi/agent/extensions/
+mkdir -p ~/.agents/skills && cp -r bench/skills/rust-repair-loop ~/.agents/skills/
+
+node bench/ladder.mjs --dry             # PROVE THE FLOOR: every unit must read 0/N
+node bench/retry.mjs --model gpt-oss:20b --unit hex-val --attempts 2 --max-edits 4
+node bench/sweep-report.mjs
 ```
 
-The model is not asked to decide when the job is done, because measurement says
-it cannot: across five runs `qwen3:8b` called only `list_todos` and `fill_fn`
-(never `outline` or `rust_read`), and repeatedly stopped with work outstanding
-and context to spare. A fresh session per function resets context per unit,
-makes an early stop cost one function instead of the run, and bounds attempts.
+The floor check is not ceremony. It has caught three defects that would have made
+every score meaningless — see [SETUP.md](SETUP.md).
 
-The best tree seen is snapshotted whenever the gate improves and restored at
-the end — one run peaked at 26 of 27 tests passing and then destroyed itself
-with a body truncated at the model's output limit. Ordering is: compiles, then
-tests passing, then fewer placeholders. `restored_from_snapshot` is reported,
-because a restored result is a different claim from an unaided one.
+Windows: run the harness under **WSL2** with ollama native on Windows. The
+harness needs `rsync`, `patch`, `timeout`, `bash` and POSIX process-group kills;
+`kill_group` is a no-op under `#[cfg(not(unix))]`, so a hung test binary would
+survive its own timeout.
 
-Emits a JSON summary on stdout; per-unit transcripts land in `--out`.
+## Layout
 
-## kata-score
+| path | what |
+|---|---|
+| `src/` | `rust-gate`, `rust-drive`, `kata-bench`, `kata-score` |
+| `bench/` | the harness, the units, the prompts, the reports |
+| `bench/extensions/` | the pi tools the benchmark measures — canonical copies |
+| `bench/skills/` | `ERRORS.md`, part of the instrument |
+| `bench/results/` | every scored chain behind [RESULTS.md](RESULTS.md) |
+| `katas/` | upstream pins, vendored crates, `bootstrap.sh` |
+| [`PROJECT.md`](PROJECT.md) | the architecture and why each layer exists |
+| [`RESTART.md`](RESTART.md) | the working log — state, open issues, traps |
+| [`bench/FINDINGS.md`](bench/FINDINGS.md) | per-model findings as they landed |
 
-Sweeps a rust-katas checkout and tabulates the baseline any model has to beat.
+`RESTART.md` and `FINDINGS.md` are session notes, not polished prose. They are
+here because the reasoning behind a number is worth more than the number, and
+because they record what was believed *before* it was checked — including the
+predictions that turned out wrong.
 
-```sh
-kata-score ~/Documents/Projects/rust-katas          # table
-kata-score --json                                    # machine-readable
-kata-score --filter itertools                        # one stage
-```
+## Provenance and licence
 
-```
- stage         compiles        tests   todo!   clippy     time
--------------------------------------------------------------
- itertools     yes           633/655       5    dirty    13.3s
-*strsim-rs     yes           108/108       0    clean     1.3s
-```
-
-A stage counts as solved only when it builds, every test passes, *and* no
-gutted function remains — tests alone are not enough, since a stage can be green
-while a `todo!()` sits on an untested path.
-
-## Status
-
-Working: all five gates, compaction, dedup, baselines, scope filters, timeouts
-with hung-test naming, three output formats.
-
-Not yet built:
-
-- **Sandboxing.** Nothing here isolates the build. `build.rs` scripts and proc
-  macros execute arbitrary code at *compile* time, so any workspace you did not
-  write should be gated inside a container or a `systemd-run` unit with
-  `PrivateNetwork=yes` and no writable home.
-- Incremental/`sccache` integration to cut the inner-loop latency.
-- `cargo test --format=json` once it stabilises, replacing the output parser.
+Upstream crates, pinned commits and licences: [THIRD-PARTY.md](THIRD-PARTY.md).
+**No `LICENSE` file yet** — until one is added, no reuse rights are granted.

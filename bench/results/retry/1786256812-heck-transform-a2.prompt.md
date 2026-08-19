@@ -1,0 +1,214 @@
+Exactly one function in this crate has had its body replaced with `todo!()`:
+
+    fn transform<F, G>( s: &str, mut with_word: F, mut boundary: G, f: &mut fmt::Formatter, ) -> fmt::Result where F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result, G: FnMut(&mut fmt::Formatter) -> fmt::Result,
+
+It is in `src/lib.rs` at line 69. Implement it so the crate's tests pass.
+
+Nothing else in this crate is broken. Every other function is already correct.
+
+**You have FIVE `fill_fn` attempts on this function.** Each one runs
+`cargo check` and hands back the diagnostics — that compiler round-trip is the
+loop, and five of them is plenty if you spend the first one well. Read the
+contract before you spend any of them.
+
+Before your first edit, read `~/.agents/skills/rust-repair-loop/ERRORS.md`. It
+is a playbook of Rust error codes: each entry gives the canonical fix and a
+`Resist:` line naming the wrong fix that looks easier. When the compiler hands
+you an error code, look it up there before you change anything.
+
+Follow this loop exactly:
+
+1. Call `contract` with path `src/lib.rs` and function `transform`. It returns the
+   doc comment, the definition of every type in the signature **with its real
+   field and variant names**, and the tests that specify this function. Those
+   tests are the specification — read them before writing anything. Do not go
+   hunting for tests yourself: they are often inside the same file rather than
+   under `tests/`.
+2. Call `fill_fn` with the file `src/lib.rs`, the function `transform`, and the body.
+   Supply only the statements that go inside the braces — no signature, no
+   outer braces.
+3. `fill_fn` runs `cargo check`, returns the diagnostics, and tells you which
+   attempt you are on. If it reports an error, fix that error and call
+   `fill_fn` again.
+4. When `cargo check` is clean, call `rust_gate` with tier=full.
+   **A clean `cargo check` does not mean your code is correct — it only means
+   it compiles.** Only the test gate can tell you whether the behaviour is
+   right. If a test fails, read the failure and go back to step 2.
+
+If a diagnostic says a variant, field, method or type was **not found**, you
+have the wrong name — it is in the type definitions `contract` gave you. Never
+guess a second name of the same kind.
+
+Rules:
+
+- Change only the body of `transform`. Do not edit any other function.
+- Never modify a test — not an assertion, not a name, and never add
+  `#[ignore]`.
+- Do not add dependencies.
+- No `todo!()` or `unimplemented!()` may remain.
+
+You are done when `rust_gate` with tier=full reports the test gate passing.
+Report that output as your final message.
+
+
+---
+
+# Carried forward from your earlier attempts
+
+## Already attempted (1)
+
+Each entry is a body that was sent, and what the tools said about it.
+The tool output is quoted exactly as it was returned.
+
+### 1. `transform` via fill_fn
+
+```rust
+        // Transform the string by applying `with_word` on each word detected according
+        // to the word‑boundary rules and inserting a separator via `boundary`
+        // between words.
+        // Build a vector of (start, end) byte indices for each word.
+        let chars: Vec<(usize, char)> = s.char_indices().collect();
+        let mut starts: Vec<(usize, usize)> = Vec::new();
+        let mut current_start_opt: Option<usize> = None;
+
+        for i in 0..chars.len() {
+            let (idx, c) = chars[i];
+            if !c.is_alphanumeric() {
+                if let Some(st) = current_start_opt {
+                    starts.push((st, idx));
+                }
+                current_start_opt = None;
+                continue;
+            }
+
+            match current_start_opt {
+                None => {
+                    // Start of a new word.
+                    current_start_opt = Some(idx);
+                }
+                Some(st) => {
+                    // We are inside a word; check if a boundary should start at this char.
+                    let mut split_here = false;
+
+                    if c.is_uppercase() {
+                        let prev_char = chars[i - 1].1;
+                        if !prev_char.is_uppercase() {
+                            // Transition from non‑uppercase to uppercase.
+                            split_here = true;
+                        } else if let Some(next_char) = chars.get(i + 1).map(|(_, n)| *n) {
+                            if next_char.is_lowercase() {
+                                // Uppercase run ending before a lowercase word (rule 2).
+                                split_here = true;
+    // ... 25 lines elided ...
+        }
+
+        Ok(())
+```
+
+```
+Filled `transform` in src/lib.rs. attempt 1 of 1 on `transform` — LAST attempt on this function · 1 of 15 edits used in this cell.
+
+--- cargo check ---
+gates: check FAILED
+
+GATE check FAILED (1155ms)
+
+error[E0425] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:84:16
+    81 |     // to the word‑boundary rules and inserting a separator via `boundary`
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+  > 84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+    85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+  ^ not found in this scope
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+
+error[E0425] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:85:21
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+    84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+  > 85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+    88 |     for i in 0..chars.len() {
+  ^ not found in this scope
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+
+error[E0433] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:85:43
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+    84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+  > 85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+    88 |     for i in 0..chars.len() {
+  ^ use of undeclared type `Vec`
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+  [6 errors, 0 warnings]
+
+RESULT: FAIL
+```
+
+and the full gate, run on the crate this left behind:
+
+```
+gates: policy ok, fmt ok, check FAILED, test skipped, clippy skipped
+
+GATE check FAILED (201ms)
+
+error[E0425] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:84:16
+    81 |     // to the word‑boundary rules and inserting a separator via `boundary`
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+  > 84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+    85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+  ^ not found in this scope
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+
+error[E0425] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:85:21
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+    84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+  > 85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+    88 |     for i in 0..chars.len() {
+  ^ not found in this scope
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+
+error[E0433] cannot find type `Vec` in this scope (x2)
+  src/lib.rs:85:43
+    82 |     // between words.
+    83 |     // Build a vector of (start, end) byte indices for each word.
+    84 |     let chars: Vec<(usize, char)> = s.char_indices().collect();
+  > 85 |     let mut starts: Vec<(usize, usize)> = Vec::new();
+    86 |     let mut current_start_opt: Option<usize> = None;
+    87 | 
+    88 |     for i in 0..chars.len() {
+  ^ use of undeclared type `Vec`
+  help: consider importing this struct
+  suggested: use alloc::vec::Vec;
+  [6 errors, 0 warnings]
+
+RESULT: FAIL
+```
+
+## What is in the file right now
+
+The crate currently holds the body from attempt 1 above — the best-scoring one so far, restored for you.
+It passes 0 of 128 tests for this function.
+
+It is a starting point, not a verdict. Read its result above before replacing it.

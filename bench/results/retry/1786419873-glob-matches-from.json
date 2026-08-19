@@ -1,0 +1,79 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "glob-matches-from",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 7,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - Pattern::matches (line 763)",
+        "src/lib.rs::test::test_pattern_from_str",
+        "src/lib.rs::test::test_pattern_matches",
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_recursive_wildcards",
+        "src/lib.rs::test::test_wildcards",
+        "tests/glob-std.rs::main"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 402,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 21546,
+      "maxOutput": 2242
+    },
+    {
+      "attempt": 2,
+      "passed": 9,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_pattern_matches",
+        "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+        "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+        "src/lib.rs::test::test_recursive_wildcards",
+        "src/lib.rs::test::test_wildcards",
+        "tests/glob-std.rs::main"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 376,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 8266,
+      "lengthStops": 0,
+      "peakInput": 27003,
+      "maxOutput": 1362
+    }
+  ],
+  "best": {
+    "passed": 9,
+    "total": 15,
+    "collateral": [],
+    "failing": [
+      "src/lib.rs::test::test_pattern_matches",
+      "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+      "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+      "src/lib.rs::test::test_recursive_wildcards",
+      "src/lib.rs::test::test_wildcards",
+      "tests/glob-std.rs::main"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

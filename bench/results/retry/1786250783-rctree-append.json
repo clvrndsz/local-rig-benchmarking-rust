@@ -1,0 +1,33 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "rctree-append",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 9,
+      "total": 9,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 100,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    }
+  ],
+  "best": {
+    "passed": 9,
+    "total": 9,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

@@ -98,6 +98,11 @@ path = "production/logstat"
 baseline = "7a27c385332e"
 answers = "19e9f6ca59c1"
 timeout_secs = 900
+# PATTERNS.md "Check:" — needless_range_loop, assign_op_pattern,
+# single_char_pattern and question_mark all reach zero, and cargo test stays
+# green. That is the crate own finish line; the pedantic *delta* the harness
+# used to score stays recorded as the gradient, but no longer decides solved.
+success_cmd = "cargo test && ! cargo clippy --all-targets -- -W clippy::pedantic 2>&1 | grep -qE 'needless_range_loop|assign_op_pattern|single_char_pattern|question_mark'"
 
 [[task]]
 name = "fetchcfg"
@@ -106,6 +111,12 @@ path = "production/fetchcfg"
 baseline = "56b48ba72e30"
 answers = "61b7472f7ca3"
 timeout_secs = 900
+# Cargo.toml: "DONE-day: cargo test --features staged -- --include-ignored".
+# PATTERNS.md adds: clippy clean under the same feature.
+success_cmd = "cargo test --features staged -- --include-ignored && cargo clippy --all-targets --features staged -- -D warnings"
+# Needs a brief that permits creating a ConfigError enum; the shared refactor
+# prompt freezes the API and would forbid the task.
+prompt = "bench/prompt-refactor-redesign.md"
 
 [[task]]
 name = "pinstate"
@@ -113,6 +124,31 @@ track = "refactor"
 path = "production/pinstate"
 baseline = "3d88b75f84bc"
 answers = "7d7e1cd35a85"
+timeout_secs = 900
+# Cargo.toml: "cargo test --features typestate is the kata finish line."
+# Known ceiling, recorded not hidden: trybuild compares tests/ui/*.stderr byte
+# for byte, so a correct redesign that names its marker types differently fails
+# even though the design is right.
+success_cmd = "cargo test --features typestate"
+prompt = "bench/prompt-refactor-redesign.md"
+
+# Written for this benchmark, not cloned from crates.io, so it is uncontaminated
+# by training data in the way the other construction tasks are not. Chosen for
+# discrimination: strsim-rs is solved at baseline and carries no signal, and hex
+# has only 12 tests of headroom which qwen3:8b already largely takes. This has
+# 25 (2 of 27 pass gutted), across six functions that depend on one shared
+# invariant rather than six independent bodies.
+#
+# It also targets a measured gap: every borrow-checker entry in ERRORS.md has
+# fired ZERO times, because filling a body into an already-typed crate cannot
+# produce an ownership error. Handles, PhantomData variance, iterator lifetimes
+# and mutate-during-iteration can.
+[[task]]
+name = "arena"
+track = "construction"
+path = "production/arena"
+baseline = "c8c8e83d78e5"
+answers = "72a368e08871"
 timeout_secs = 900
 
 # Track C — capstone. Greenfield builds from a spec, no starting code.

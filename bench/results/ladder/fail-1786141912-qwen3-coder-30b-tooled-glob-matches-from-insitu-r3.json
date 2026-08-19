@@ -1,0 +1,230 @@
+{
+  "model": "qwen3-coder:30b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "glob-matches-from",
+  "tier": 4,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": true,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 8,
+  "attributed_total": 15,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 22,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":790,\"end\":820}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":750,\"end\":850}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1,\"end\":100}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"pattern\":\"fn matches_from\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"path\":\"src/lib.rs\",\"pattern\":\"fn.*matches\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1200,\"end\":1300}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":300,\"end\":450}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":500,\"end\":650}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":650,\"end\":750}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1435,\"end\":1521}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1000,\"end\":1100}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\",\"body\":\"        let mut pattern_index = i;\\n        let mut file_chars = file;\\n\\n        // Handle empty patterns\\n        if pattern_index >= self.tokens.len() {\\n            // If we're at the end of pattern and not requiring a literal separator, \\n            // this is a match\\n            return Match;\\n        }\\n\\n        let token = &self.tokens[pattern_index];\\n        \\n        match token {\\n            AnyChar => {\\n                // Match any single character (but not newline)\\n                match file_chars.next() {\\n            "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\",\"body\":\"        let mut pattern_index = i;\\n        let mut file_chars = file;\\n\\n        // Handle empty patterns\\n        if pattern_index >= self.tokens.len() {\\n            // If we're at the end of pattern, this is a match\\n            return Match;\\n        }\\n\\n        let token = &self.tokens[pattern_index];\\n        \\n        match token {\\n            AnyChar => {\\n                // Match any single character (but not newline)\\n                match file_chars.next() {\\n                    Some(c) if c != '\\\\n' => {\\n                   "
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":1225,\"end\":1270}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\",\"body\":\"        let mut pattern_index = i;\\n        let mut file_chars = file;\\n\\n        // Base case: no more pattern tokens - match!\\n        if pattern_index >= self.tokens.len() {\\n            return Match;\\n        }\\n\\n        let token = &self.tokens[pattern_index];\\n        \\n        match token {\\n            AnyChar => {\\n                // Match any single character\\n                match file_chars.next() {\\n                    Some(_) => {\\n                        pattern_index += 1;\\n                        self.matches_from(follows"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\",\"body\":\"        let mut pattern_index = i;\\n        let mut file_chars = file;\\n\\n        // Handle empty patterns \\n        if pattern_index >= self.tokens.len() {\\n            return Match;\\n        }\\n\\n        let token = &self.tokens[pattern_index];\\n        \\n        match token {\\n            AnyChar => {\\n                // Match any single character\\n                match file_chars.next() {\\n                    Some(_) => {\\n                        pattern_index += 1;\\n                        self.matches_from(follows_separator, file_cha"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"matches_from\",\"body\":\"        let mut pattern_index = i;\\n        let mut file_chars = file;\\n\\n        // Handle empty patterns \\n        if pattern_index >= self.tokens.len() {\\n            return Match;\\n        }\\n\\n        let token = &self.tokens[pattern_index];\\n        \\n        match token {\\n            AnyChar => {\\n                // Match any single character\\n                match file_chars.next() {\\n                    Some(_) => {\\n                        pattern_index += 1;\\n                        self.matches_from(follows_separator, file_cha"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 329,
+  "signature": "fn matches_from( &self, mut follows_separator: bool, mut file: std::str::Chars, i: usize, options: MatchOptions, ) -> MatchResult",
+  "note": "** backtracking",
+  "attributed_failing": [
+    "doc::src/lib.rs - Pattern::matches (line 763)",
+    "src/lib.rs::test::test_pattern_matches",
+    "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+    "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+    "src/lib.rs::test::test_recursive_wildcards",
+    "src/lib.rs::test::test_wildcards",
+    "tests/glob-std.rs::main"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/glob: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/glob/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/glob/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/glob/src/lib.rs\t2026-08-07 01:49:12.686485253 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/glob/src/lib.rs\t2026-08-07 19:01:21.510953569 -0500\n@@ -797,6 +797,7 @@\n         &self.original\n     }\n \n+    #[allow(unused_variables, unused_mut)]\n     fn matches_from(\n         &self,\n         mut follows_separator: bool,\n@@ -804,83 +805,100 @@\n         i: usize,\n         options: MatchOptions,\n     ) -> MatchResult {\n-        for (ti, token) in self.tokens[i..].iter().enumerate() {\n-            match *token {\n-                AnySequence | AnyRecursiveSequence => {\n-                    // ** must be at the start.\n-                    debug_assert!(match *token {\n-                        AnyRecursiveSequence => follows_separator,\n-                        _ => true,\n-                    });\n-\n-                    // Empty match\n-                    match self.matches_from(follows_separator, file.clone(), i + ti + 1, options) {\n-                        SubPatternDoesntMatch => (), // keep trying\n-                        m => return m,\n-                    };\n-\n-                    while let Some(c) = file.next() {\n-                        if follows_separator && options.require_literal_leading_dot && c == '.' {\n-                            return SubPatternDoesntMatch;\n-                        }\n-                        follows_separator = path::is_separator(c);\n-                        match *token {\n-                            AnyRecursiveSequence if !follows_separator => continue,\n-                            AnySequence\n-                                if options.require_literal_separator && follows_separator =>\n-                            {\n-                                return SubPatternDoesntMatch\n-                            }\n-                            _ => (),\n-                        }\n-                        match self.matches_from(\n-                            follows_separator,\n-                            file.clone(),\n-                            i + ti + 1,\n-                            options,\n-                        ) {\n-                            SubPatternDoesntMatch => (), // keep trying\n-                            m => return m,\n-                        }\n-                    }\n-                }\n-                _ => {\n-                    let c = match file.next() {\n-                        Some(c) => c,\n-                        None => return EntirePatternDoesntMatch,\n-                    };\n-\n-                    let is_sep = path::is_separator(c);\n-\n-                    if !match *token {\n-                        AnyChar | AnyWithin(..) | AnyExcept(..)\n-                            if (options.require_literal_separator && is_sep)\n-                                || (follows_separator\n-                                    && options.require_literal_leading_dot\n-                                    && c == '.') =>\n-                        {\n-                            false\n-                        }\n-                        AnyChar => true,\n-                        AnyWithin(ref specifiers) => in_char_specifiers(specifiers, c, options),\n-                        AnyExcept(ref specifiers) => !in_char_specifiers(specifiers, c, options),\n-                        Char(c2) => chars_eq(c, c2, options.case_sensitive),\n-                        AnySequence | AnyRecursiveSequence => unreachable!(),\n-                    } {\n-                        return SubPatternDoesntMatch;\n-                    }\n-                    follows_separator = is_sep;\n-                }\n-            }\n+        let mut pattern_index = i;\n+        let mut file_chars = file;\n+\n+        // Handle empty patterns \n+        if pattern_index >= self.tokens.len() {\n+            return Match;\n         }\n \n-        // Iter is fused.\n-        if file.next().is_none() {\n-            Match\n-        } else {\n-            SubPatternDoesntMatch\n+        let token = &self.tokens[pattern_index];\n+\n+        match token {\n+            AnyChar => {\n+                // Match any single character\n+                match file_chars.next() {\n+                    Some(_) => {\n+                        pattern_index += 1;\n+                        self.matches_from(follows_separator, file_chars, pattern_index, options)\n+                    },\n+                    None => SubPatternDoesntMatch,\n+                }\n+            },\n+            AnySequence => {\n+                // Try matching with empty sequence first\n+                let next_result = self.matches_from(follows_separator, file_chars.clone(), pattern_index + 1, options);\n+                if next_result == Match {\n+                    return Match;\n+                }\n+\n+                // Otherwise try consuming one character and continuing with same pattern\n+                match file_chars.next() {\n+                    Some(_) => {\n+                        pattern_index += 1;\n+                        self.matches_from(follows_separator, file_chars, pattern_index, options)\n+                    },\n+                    None => SubPatternDoesntMatch,\n+                }\n+            },\n+            AnyRecursiveSequence => {\n+                // Match any sequence including path separators\n+                // Try matching without consuming anything (empty match)\n+                let result = self.matches_from(true, file_chars.clone(), pattern_index + 1, options);\n+                if result == Match {\n+                    return Match;\n+                }\n+\n+                // Try consuming characters - we need to make sure this works correctly\n+                if file_chars.next().is_some() {\n+                    self.matches_from(true, file_chars, pattern_index, options)\n+                } else {\n+                    // No more chars to consume - check if we can match the rest  \n+                    self.matches_from(true, file_chars, pattern_index + 1, options)\n+                }\n+            },\n+            AnyWithin(specifiers) => {\n+                let c = match file_chars.next() {\n+                    Some(c) => c,\n+                    None => return SubPatternDoesntMatch,\n+                };\n+\n+                if in_char_specifiers(specifiers, c, options) {\n+                    pattern_index += 1;\n+                    self.matches_from(follows_separator, file_chars, pattern_index, options)\n+                } else {\n+                    SubPatternDoesntMatch\n+                }\n+            },\n+            AnyExcept(specifiers) => {\n+                let c = match file_chars.next() {\n+                    Some(c) => c,\n+                    None => return SubPatternDoesntMatch,\n+                };\n+\n+                if !in_char_specifiers(specifiers, c, options) {\n+                    pattern_index += 1;\n+                    self.matches_from(follows_separator, file_chars, pattern_index, options)\n+                } else {\n+                    SubPatternDoesntMatch\n+                }\n+            },\n+            Char(c) => {\n+                let found = match file_chars.next() {\n+                    Some(fc) => chars_eq(fc, *c, options.case_sensitive),\n+                    None => false,\n+                };\n+\n+                if found {\n+                    pattern_index += 1;\n+                    self.matches_from(follows_separator, file_chars, pattern_index, options)\n+                } else {\n+                    SubPatternDoesntMatch\n+                }\n+            },\n         }\n-    }\n+}\n }\n \n // Fills `todo` with paths under `path` to be matched by `patterns[idx]`,\n"
+}

@@ -1,0 +1,49 @@
+{
+  "model": "gemma4:12b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-dedup-count-next",
+  "tier": 5,
+  "category": [
+    "API",
+    "LAW"
+  ],
+  "contaminated": false,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 7,
+  "collateral_broken": 0,
+  "compiles": true,
+  "turns": 2,
+  "tool_calls": [
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/ex08_adapter.rs\",\"start\":10}"
+    }
+  ],
+  "stop": "timeout",
+  "wall_seconds": 300,
+  "signature": "fn next(&mut self) -> Option<(I::Item, usize)>",
+  "note": "generic adapter over any Iterator",
+  "attributed_failing": [
+    "src/lib.rs::ex08_adapter::tests::counts_consecutive_runs",
+    "src/lib.rs::ex08_adapter::tests::dedup_is_consecutive_only_not_global",
+    "src/lib.rs::ex08_adapter::tests::empty_input_yields_nothing",
+    "src/lib.rs::ex08_adapter::tests::generic_means_it_works_on_numbers_too",
+    "src/lib.rs::ex08_adapter::tests::it_appears_on_any_iterator_even_mid_chain",
+    "src/lib.rs::ex08_adapter::tests::no_repeats_means_all_runs_of_one",
+    "src/lib.rs::ex08_adapter::tests::one_long_run"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex08_adapter.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex08_adapter.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex08_adapter.rs\t2026-08-07 01:49:15.083505067 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex08_adapter.rs\t2026-08-07 08:55:23.788186690 -0500\n@@ -18,21 +18,21 @@\n {\n     type Item = (I::Item, usize);\n \n+    #[allow(unused_variables, unused_mut)]\n     fn next(&mut self) -> Option<(I::Item, usize)> {\n-        // Start of a run: either the parked item from last time, or a fresh pull.\n-        let current = self.pending.take().or_else(|| self.inner.next())?;\n-        let mut count = 1;\n-        loop {\n-            match self.inner.next() {\n-                Some(item) if item == current => count += 1,\n-                other => {\n-                    // `other` is None (inner ran dry) or Some(start of the next run).\n-                    // Park it either way and close out this run.\n-                    self.pending = other;\n-                    return Some((current, count));\n-                }\n-            }\n-        }\n+        todo!()\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n     }\n }\n \n"
+}

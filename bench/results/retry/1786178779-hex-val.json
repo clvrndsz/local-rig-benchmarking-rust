@@ -1,0 +1,79 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 3,
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 176,
+      "edits": 5,
+      "newBodies": 5,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 8,
+      "total": 11,
+      "collateral": 0,
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 208,
+      "edits": 5,
+      "newBodies": 4,
+      "digestTokens": 1708
+    },
+    {
+      "attempt": 3,
+      "passed": 8,
+      "total": 11,
+      "collateral": 0,
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 104,
+      "edits": 5,
+      "newBodies": 1,
+      "digestTokens": 3110
+    },
+    {
+      "attempt": 4,
+      "passed": 8,
+      "total": 11,
+      "collateral": 0,
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "stale",
+      "wall": 244,
+      "edits": 4,
+      "newBodies": 0,
+      "digestTokens": 3739
+    }
+  ],
+  "best": {
+    "passed": 8,
+    "total": 11,
+    "collateral": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

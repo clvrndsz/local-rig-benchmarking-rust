@@ -1,0 +1,86 @@
+{
+  "model": "qwen3:8b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - FromHex (line 147)",
+        "src/lib.rs::test::test_decode",
+        "src/lib.rs::test::test_decode_to_slice",
+        "src/lib.rs::test::test_from_hex_array",
+        "src/lib.rs::test::test_from_hex_okay_bytes",
+        "src/lib.rs::test::test_from_hex_okay_str",
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char",
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 228,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - FromHex (line 147)",
+        "src/lib.rs::test::test_decode",
+        "src/lib.rs::test::test_decode_to_slice",
+        "src/lib.rs::test::test_from_hex_array",
+        "src/lib.rs::test::test_from_hex_okay_bytes",
+        "src/lib.rs::test::test_from_hex_okay_str",
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char",
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "finished",
+      "wall": 411,
+      "edits": 2,
+      "newBodies": 2,
+      "digestTokens": 2585
+    }
+  ],
+  "best": {
+    "passed": 0,
+    "total": 11,
+    "collateral": [],
+    "failing": [
+      "doc::src/lib.rs - FromHex (line 147)",
+      "src/lib.rs::test::test_decode",
+      "src/lib.rs::test::test_decode_to_slice",
+      "src/lib.rs::test::test_from_hex_array",
+      "src/lib.rs::test::test_from_hex_okay_bytes",
+      "src/lib.rs::test::test_from_hex_okay_str",
+      "src/lib.rs::test::test_from_hex_whitespace",
+      "src/lib.rs::test::test_invalid_char",
+      "doc::src/lib.rs - decode (line 294)",
+      "doc::src/lib.rs - decode_in_slice (line 345)",
+      "doc::src/lib.rs - decode_to_slice (line 315)"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

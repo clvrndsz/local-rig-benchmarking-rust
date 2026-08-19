@@ -1,0 +1,154 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "hex-val",
+  "tier": 3,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 8,
+  "attributed_total": 11,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 14,
+  "tool_calls": [
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"\",\"pattern\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"src/lib.rs\",\"line_start\":1,\"line_end\":400}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"src\",\"pattern\":\"val\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"src/error.rs\",\"line_start\":1,\"line_end\":200}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"\",\"query\":\"fn val(\",\"max_results\":20}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_start\":140,\"line_end\":170,\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"val\",\"in_impl\":\"\",\"line\":0}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"val\",\"body\":\"    let hi = DECODE_TABLE[bytes[0] as usize];\\n    if hi == __ {\\n        return Err(FromHexError::InvalidHexCharacter { c: bytes[0] as char, index: idx });\\n    }\\n    let lo = DECODE_TABLE[bytes[1] as usize];\\n    if lo == __ {\\n        return Err(FromHexError::InvalidHexCharacter { c: bytes[1] as char, index: idx + 1 });\\n    }\\n    Ok((hi << 4) | lo)\\n\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"line_end\":230,\"line_start\":186,\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src\",\"query\":\"InvalidHexCharacter\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    let hi = DECODE_TABLE[bytes[0] as usize];\\n    if hi == __ {\\n        return Err(FromHexError::InvalidHexCharacter {\\n            c: bytes[0] as char,\\n            index: idx,\\n        });\\n    }\\n    let lo = DECODE_TABLE[bytes[1] as usize];\\n    if lo == __ {\\n        return Err(FromHexError::InvalidHexCharacter {\\n            c: bytes[1] as char,\\n            index: idx + 1,\\n        });\\n    }\\n    Ok((hi << 4) | lo)\\n\",\"function\":\"val\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 153,
+  "signature": "fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError>",
+  "note": "exact FromHexError payloads, guard ordering",
+  "attributed_failing": [
+    "doc::src/lib.rs - decode (line 294)",
+    "doc::src/lib.rs - decode_in_slice (line 345)",
+    "doc::src/lib.rs - decode_to_slice (line 315)"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/hex: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs\t2026-08-07 01:48:59.971380563 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\t2026-08-07 21:59:00.145359900 -0500\n@@ -192,28 +192,23 @@\n ];\n \n #[inline]\n+#[allow(unused_variables, unused_mut)]\n fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError> {\n-    let upper = DECODE_TABLE[bytes[0] as usize];\n-    let lower = DECODE_TABLE[bytes[1] as usize];\n-    if upper == u8::MAX {\n+    let hi = DECODE_TABLE[bytes[0] as usize];\n+    if hi == __ {\n         return Err(FromHexError::InvalidHexCharacter {\n             c: bytes[0] as char,\n             index: idx,\n         });\n     }\n-    if lower == u8::MAX {\n+    let lo = DECODE_TABLE[bytes[1] as usize];\n+    if lo == __ {\n         return Err(FromHexError::InvalidHexCharacter {\n             c: bytes[1] as char,\n             index: idx + 1,\n         });\n     }\n-    // upper and lower are only 4 bits large, so of the 8 bits only the first 4 are used.\n-    // this merges the two 4 bit numbers into one 8 bit number:\n-    //\n-    // upper:  0 0 0 0 U U U U\n-    // lower:  0 0 0 0 L L L L\n-    // result: U U U U L L L L\n-    Ok((upper << 4) | lower)\n+    Ok((hi << 4) | lo)\n }\n \n #[cfg(feature = \"alloc\")]\n"
+}

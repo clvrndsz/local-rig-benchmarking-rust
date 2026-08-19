@@ -1,0 +1,104 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "iterkata-windows-mut-next",
+  "tier": 5,
+  "category": [
+    "OWN",
+    "LAW"
+  ],
+  "contaminated": false,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 6,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/ex10_lending.rs\",\"function\":\"next\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"if self.pos + self.size > self.slice.len() {\\\\n    return None;\\\\n}\\\\nlet window = &mut self.slice[self.pos..self.pos + self.size];\\\\nself.pos += self.size;\\\\nSome(window)\",\"function\":\"next\",\"path\":\"src/ex10_lending.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"if self.pos + self.size > self.slice.len() {\\\\n    return None;\\\\n}\\\\nlet window = &mut self.slice[self.pos..self.pos + self.size];\\\\nself.pos += self.size;\\\\nSome(window)\",\"function\":\"next\",\"path\":\"src/ex10_lending.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"fn next(&mut self) -> Option<&mut [i64]> {\\\\n    if self.pos + self.size > self.slice.len() {\\\\n        return None;\\\\n    }\\\\n    let window = &mut self.slice[self.pos..self.pos + self.size];\\\\n    self.pos += self.size;\\\\n    Some(window)\\\\n}\",\"function\":\"next\",\"in_impl\":\"impl LendingIterator for WindowsMut<'_>\",\"path\":\"src/ex10_lending.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"fn next(&mut self) -> Option<&mut [i64]> {\\\\n    if self.pos + self.size > self.slice.len() {\\\\n        return None;\\\\n    }\\\\n    let window = &mut self.slice[self.pos..self.pos + self.size];\\\\n    self.pos += self.size;\\\\n    Some(window)\\\\n}\",\"function\":\"next\",\"in_impl\":\"impl LendingIterator for WindowsMut<'_>\",\"path\":\"src/ex10_lending.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"fn next(&mut self) -> Option<&mut [i64]> {\\\\n    if self.pos + self.size > self.slice.len() {\\\\n        return None;\\\\n    }\\\\n    let window = &mut self.slice[self.pos..self.pos + self.size];\\\\n    self.pos += self.size;\\\\n    Some(window)\\\\n}\",\"function\":\"next\",\"in_impl\":\"impl LendingIterator for WindowsMut<'_>\",\"path\":\"src/ex10_lending.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"fn next(&mut self) -> Option<&mut [i64]> {\\\\n    if self.pos + self.size > self.slice.len() {\\\\n        return None;\\\\n    }\\\\n    let window = &mut self.slice[self.pos..self.pos + self.size];\\\\n    self.pos += self.size;\\\\n    Some(window)\\\\n}\",\"function\":\"next\",\"in_impl\":\"impl LendingIterator for WindowsMut<'_>\",\"path\":\"src/ex10_lending.rs\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 94,
+  "signature": "fn next(&mut self) -> Option<&mut [i64]>",
+  "note": "GAT lending iterator",
+  "attributed_failing": [
+    "src/lib.rs::ex10_lending::tests::empty_slice_lends_nothing",
+    "src/lib.rs::ex10_lending::tests::lends_every_overlapping_window",
+    "src/lib.rs::ex10_lending::tests::mutations_through_windows_stick_and_compound",
+    "src/lib.rs::ex10_lending::tests::width_one_windows_touch_every_element",
+    "src/lib.rs::ex10_lending::tests::window_as_wide_as_the_slice",
+    "src/lib.rs::ex10_lending::tests::window_wider_than_the_slice_lends_nothing"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/iterkata: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex10_lending.rs /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex10_lending.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/iterkata/src/ex10_lending.rs\t2026-08-07 01:49:17.479524898 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/iterkata/src/ex10_lending.rs\t2026-08-07 16:00:19.834545981 -0500\n@@ -43,14 +43,8 @@\n     where\n         Self: 'a;\n \n-    fn next(&mut self) -> Option<&mut [i64]> {\n-        // get_mut with a range: None once the window would run off the end.\n-        // The magic is the reborrow: the returned &mut borrows from *self*,\n-        // pinning self (and thus the previous window) until the caller drops it.\n-        let window = self.slice.get_mut(self.pos..self.pos + self.size)?;\n-        self.pos += 1;\n-        Some(window)\n-    }\n+    #[allow(unused_variables, unused_mut)]\n+    fn next(&mut self) -> Option<&mut [i64]> {\\n    if self.pos + self.size > self.slice.len() {\\n        return None;\\n    }\\n    let window = &mut self.slice[self.pos..self.pos + self.size];\\n    self.pos += self.size;\\n    Some(window)\\n}\n }\n \n #[cfg(test)]\n"
+}

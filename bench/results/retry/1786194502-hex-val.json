@@ -1,0 +1,53 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 9,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 158,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 11,
+      "total": 11,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 109,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 2929
+    }
+  ],
+  "best": {
+    "passed": 11,
+    "total": 11,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

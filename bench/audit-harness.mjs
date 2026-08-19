@@ -37,11 +37,10 @@ import { fileURLToPath } from "node:url";
 import { readUnits } from "./units-read.mjs";
 import { runTests, tallyAttributed } from "./test-names.mjs";
 import { resetWork } from "./cell-lib.mjs";
+import { REF, WORK } from "./paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..");
-const REF = join(process.env.HOME, "Documents/Projects/rust-katas/bench-units");
-const WORK = join(process.env.HOME, "Documents/Projects/rust-katas/bench-work");
 const argv = process.argv.slice(2);
 const only = argv.includes("--unit") ? argv[argv.indexOf("--unit") + 1] : null;
 

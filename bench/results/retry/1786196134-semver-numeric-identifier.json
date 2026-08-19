@@ -1,0 +1,52 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 31,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 106,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 32,
+      "total": 32,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 141,
+      "edits": 3,
+      "newBodies": 3,
+      "digestTokens": 3383
+    }
+  ],
+  "best": {
+    "passed": 32,
+    "total": 32,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

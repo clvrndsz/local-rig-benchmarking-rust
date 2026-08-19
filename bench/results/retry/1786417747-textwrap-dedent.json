@@ -1,0 +1,72 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "textwrap-dedent",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 15,
+      "collateral": 0,
+      "failing": [
+        "doc::src/indentation.rs - indentation::dedent (line 82)",
+        "doc::src/lib.rs - (line 93)",
+        "src/lib.rs::indentation::tests::dedent_blank_line",
+        "src/lib.rs::indentation::tests::dedent_empty",
+        "src/lib.rs::indentation::tests::dedent_empty_line",
+        "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace",
+        "src/lib.rs::indentation::tests::dedent_mixed_tabbed_whitespace2",
+        "src/lib.rs::indentation::tests::dedent_mixed_whitespace",
+        "src/lib.rs::indentation::tests::dedent_multi_line",
+        "src/lib.rs::indentation::tests::dedent_preserve_no_terminating_newline",
+        "src/lib.rs::indentation::tests::dedent_tabbed_whitespace",
+        "src/lib.rs::indentation::tests::dedent_whitespace_line",
+        "tests/indent.rs::test_roundtrip_mixed",
+        "tests/indent.rs::test_roundtrip_spaces",
+        "tests/indent.rs::test_roundtrip_tabs"
+      ],
+      "compiles": false,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 393,
+      "edits": 4,
+      "newBodies": 4,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 20670,
+      "maxOutput": 7987
+    },
+    {
+      "attempt": 2,
+      "passed": 15,
+      "total": 15,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 100,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 3026,
+      "lengthStops": 0,
+      "peakInput": 13870,
+      "maxOutput": 2094
+    }
+  ],
+  "best": {
+    "passed": 15,
+    "total": 15,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

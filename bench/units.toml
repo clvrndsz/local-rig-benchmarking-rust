@@ -8,7 +8,9 @@
 # `untouched` is the number of tests that stay green while the unit is gutted.
 # Any of those failing during a run is collateral damage and is scored as such.
 
-root = "~/Documents/Projects/rust-katas/bench-units"
+# root is $RUST_KATAS/bench-units, resolved at run time by bench/paths.mjs.
+# Recorded here as it stood when this file was generated:
+root = "/home/clive/Documents/Projects/rust-katas/bench-units"
 
 [[unit]]
 name = "iterkata-second-line"

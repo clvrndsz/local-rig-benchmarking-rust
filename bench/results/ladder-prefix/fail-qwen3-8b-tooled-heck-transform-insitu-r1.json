@@ -1,0 +1,259 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "heck-transform",
+  "tier": 4,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": true,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 27,
+  "attributed_total": 128,
+  "collateral_broken": 0,
+  "compiles": true,
+  "turns": 14,
+  "tool_calls": [
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":69,\"end\":75}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"pattern\":\"test\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"src\",\"pattern\":\"test*\"}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"src\",\"pattern\":\"*transform*\"}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"path\":\"src\"}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"path\":\"src\",\"pattern\":\"tests/\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"transform\",\"path\":\"src/lib.rs\",\"body\":\"let words = s.split_whitespace().collect::<Vec<_>>();\\nfor (i, &word) in words.iter().enumerate() {\\n    with_word(word, f)?;\\n    if i < words.len() - 1 {\\n        boundary(f)?;\\n    }\\n}\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"use alloc::vec::Vec;\\n\\npub fn transform<F, G>(\\n    s: &str,\\n    mut with_word: F,\\n    mut boundary: G,\\n    f: &mut fmt::Formatter,\\n) -> fmt::Result\\nwhere\\n    F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result,\\n    G: FnMut(&mut fmt::Formatter) -> fmt::Result,\\n{\\n    let words = s.split_whitespace().collect::<Vec<_>>();\\n    for (i, word) in words.iter().enumerate() {\\n        with_word(word, f)?;\\n        if i < words.len() - 1 {\\n            boundary(f)?;\\n        }\\n    }\\n    Ok(())\\n}\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"use alloc::vec::Vec;\\n\\npub fn transform<F, G>(\\n    s: &str,\\n    mut with_word: F,\\n    mut boundary: G,\\n    f: &mut fmt::Formatter,\\n) -> fmt::Result\\nwhere\\n    F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result,\\n    G: FnMut(&mut fmt::Formatter) -> fmt::Result,\\n{\\n    let words = s.split_whitespace().collect::<Vec<_>>();\\n    for (i, word) in words.iter().enumerate() {\\n        with,word(word, f)?;\\n        if i < words.len() - 1 {\\n            boundary(f)?;\\n        }\\n    }\\n    Ok(())\\n}\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"transform\",\"path\":\"src/lib.rs\",\"body\":\"let words = s.split_whitespace().collect::<Vec<_>>();\\nfor (i, word) in words.iter().enumerate() {\\n    with_word(word, f)?;\\n    if i < words.len() - 1 {\\n        boundary(f)?;\\n    }\\n}\\nOk(())\"}"
+    },
+    {
+      "tool": "replace_fn",
+      "arg": "{\"code\":\"use alloc::vec::Vec;\\n\\npub fn transform<F, G>(\\n    s: &str,\\n    mut with_word: F,\\n    mut boundary: G,\\n    f: &mut fmt::Formatter,\\n) -> fmt::Result\\nwhere\\n    F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result,\\n    G: FnMut(&mut fmt::Formatter) -> fmt::Result,\\n{\\n    let words = s.split_whitespace().collect::<Vec<_>>();\\n    for (i, word) in words.iter().enumerate() {\\n        with_word(word, f)?;\\n        if i < words.len() - 1 {\\n            boundary(f)?;\\n        }\\n    }\\n    Ok(())\\n}\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let words = s.split_whitespace().collect::<Vec<_>>();\\nfor (i, word) in words.iter().enumerate() {\\n    with_word(word, f)?;\\n    if i < words.len() - 1 {\\n        boundary(f)?;\\n    }\\n}\\nOk(())\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let words = s.split_whitespace().collect::<std::vec::Vec<_>>();\\nfor (i, word) in words.iter().enumerate() {\\n    with_word(word, f)?;\\n    if i < words.len() - 1 {\\n        boundary(f)?;\\n    }\\n}\\nOk(())\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let words = s.split_whitespace().collect::<alloc::vec::Vec<_>>();\\nfor (i, word) in words.iter().enumerate() {\\n    with_word(word, f)?;\\n    if i < words.len() - 1 {\\n        boundary(f)?;\\n    }\\n}\\nOk(())\",\"function\":\"transform\",\"path\":\"src/lib.rs\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 229,
+  "signature": "fn transform<F, G>( s: &str, mut with_word: F, mut boundary: G, f: &mut fmt::Formatter, ) -> fmt::Result where F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result, G: FnMut(&mut fmt::Formatter) -> fmt::Result,",
+  "note": "state-machine boss; 128 tests hang off it",
+  "attributed_failing": [
+    "doc::src/kebab.rs - kebab::AsKebabCase (line 34)",
+    "doc::src/kebab.rs - kebab::ToKebabCase (line 13)",
+    "doc::src/lower_camel.rs - lower_camel::AsLowerCamelCase (line 38)",
+    "doc::src/lower_camel.rs - lower_camel::ToLowerCamelCase (line 17)",
+    "doc::src/shouty_kebab.rs - shouty_kebab::AsShoutyKebabCase (line 35)",
+    "doc::src/shouty_kebab.rs - shouty_kebab::ToShoutyKebabCase (line 14)",
+    "doc::src/shouty_snake.rs - shouty_snake::AsShoutySnakeCase (line 49)",
+    "doc::src/shouty_snake.rs - shouty_snake::ToShoutySnakeCase (line 14)",
+    "doc::src/snake.rs - snake::AsSnakeCase (line 49)",
+    "doc::src/snake.rs - snake::ToSnakeCase (line 15)",
+    "doc::src/title.rs - title::AsTitleCase (line 38)",
+    "doc::src/title.rs - title::ToTitleCase (line 17)",
+    "doc::src/train.rs - train::AsTrainCase (line 35)",
+    "doc::src/train.rs - train::ToTrainCase (line 14)",
+    "doc::src/upper_camel.rs - upper_camel::AsUpperCamelCase (line 51)",
+    "doc::src/upper_camel.rs - upper_camel::ToUpperCamelCase (line 17)",
+    "src/lib.rs::kebab::tests::test1",
+    "src/lib.rs::kebab::tests::test10",
+    "src/lib.rs::kebab::tests::test2",
+    "src/lib.rs::kebab::tests::test3",
+    "src/lib.rs::kebab::tests::test4",
+    "src/lib.rs::kebab::tests::test6",
+    "src/lib.rs::kebab::tests::test7",
+    "src/lib.rs::kebab::tests::test8",
+    "src/lib.rs::lower_camel::tests::test1",
+    "src/lib.rs::lower_camel::tests::test10",
+    "src/lib.rs::lower_camel::tests::test2",
+    "src/lib.rs::lower_camel::tests::test3",
+    "src/lib.rs::lower_camel::tests::test4",
+    "src/lib.rs::lower_camel::tests::test5",
+    "src/lib.rs::lower_camel::tests::test6",
+    "src/lib.rs::lower_camel::tests::test7",
+    "src/lib.rs::lower_camel::tests::test8",
+    "src/lib.rs::shouty_kebab::tests::test1",
+    "src/lib.rs::shouty_kebab::tests::test10",
+    "src/lib.rs::shouty_kebab::tests::test2",
+    "src/lib.rs::shouty_kebab::tests::test3",
+    "src/lib.rs::shouty_kebab::tests::test4",
+    "src/lib.rs::shouty_kebab::tests::test6",
+    "src/lib.rs::shouty_kebab::tests::test7",
+    "src/lib.rs::shouty_kebab::tests::test8",
+    "src/lib.rs::shouty_snake::tests::test1",
+    "src/lib.rs::shouty_snake::tests::test10",
+    "src/lib.rs::shouty_snake::tests::test2",
+    "src/lib.rs::shouty_snake::tests::test3",
+    "src/lib.rs::shouty_snake::tests::test4",
+    "src/lib.rs::shouty_snake::tests::test5",
+    "src/lib.rs::shouty_snake::tests::test8",
+    "src/lib.rs::snake::tests::test1",
+    "src/lib.rs::snake::tests::test10",
+    "src/lib.rs::snake::tests::test13",
+    "src/lib.rs::snake::tests::test16",
+    "src/lib.rs::snake::tests::test17",
+    "src/lib.rs::snake::tests::test18",
+    "src/lib.rs::snake::tests::test2",
+    "src/lib.rs::snake::tests::test21",
+    "src/lib.rs::snake::tests::test22",
+    "src/lib.rs::snake::tests::test23",
+    "src/lib.rs::snake::tests::test24",
+    "src/lib.rs::snake::tests::test25",
+    "src/lib.rs::snake::tests::test3",
+    "src/lib.rs::snake::tests::test4",
+    "src/lib.rs::snake::tests::test5",
+    "src/lib.rs::snake::tests::test8",
+    "src/lib.rs::title::tests::test1",
+    "src/lib.rs::title::tests::test10",
+    "src/lib.rs::title::tests::test2",
+    "src/lib.rs::title::tests::test3",
+    "src/lib.rs::title::tests::test4",
+    "src/lib.rs::title::tests::test5",
+    "src/lib.rs::title::tests::test6",
+    "src/lib.rs::title::tests::test7",
+    "src/lib.rs::title::tests::test8",
+    "src/lib.rs::train::tests::test1",
+    "src/lib.rs::train::tests::test10",
+    "src/lib.rs::train::tests::test11",
+    "src/lib.rs::train::tests::test13",
+    "src/lib.rs::train::tests::test16",
+    "src/lib.rs::train::tests::test17",
+    "src/lib.rs::train::tests::test18",
+    "src/lib.rs::train::tests::test2",
+    "src/lib.rs::train::tests::test21",
+    "src/lib.rs::train::tests::test22",
+    "src/lib.rs::train::tests::test23",
+    "src/lib.rs::train::tests::test24",
+    "src/lib.rs::train::tests::test25",
+    "src/lib.rs::train::tests::test3",
+    "src/lib.rs::train::tests::test4",
+    "src/lib.rs::train::tests::test5",
+    "src/lib.rs::train::tests::test6",
+    "src/lib.rs::train::tests::test7",
+    "src/lib.rs::train::tests::test8",
+    "src/lib.rs::upper_camel::tests::test1",
+    "src/lib.rs::upper_camel::tests::test10",
+    "src/lib.rs::upper_camel::tests::test2",
+    "src/lib.rs::upper_camel::tests::test3",
+    "src/lib.rs::upper_camel::tests::test4",
+    "src/lib.rs::upper_camel::tests::test5",
+    "src/lib.rs::upper_camel::tests::test6",
+    "src/lib.rs::upper_camel::tests::test7",
+    "src/lib.rs::upper_camel::tests::test8"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0425"
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0425"
+    },
+    {
+      "tool": "replace_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0425"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0433"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/heck: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/heck/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/heck/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/heck/src/lib.rs\t2026-08-07 01:49:09.316457438 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/heck/src/lib.rs\t2026-08-07 03:47:36.784662751 -0500\n@@ -66,6 +66,7 @@\n \n use core::fmt;\n \n+#[allow(unused_variables, unused_mut)]\n fn transform<F, G>(\n     s: &str,\n     mut with_word: F,\n@@ -76,85 +77,13 @@\n     F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result,\n     G: FnMut(&mut fmt::Formatter) -> fmt::Result,\n {\n-    /// Tracks the current 'mode' of the transformation algorithm as it scans\n-    /// the input string.\n-    ///\n-    /// The mode is a tri-state which tracks the case of the last cased\n-    /// character of the current word. If there is no cased character\n-    /// (either lowercase or uppercase) since the previous word boundary,\n-    /// than the mode is `Boundary`. If the last cased character is lowercase,\n-    /// then the mode is `Lowercase`. Othertherwise, the mode is\n-    /// `Uppercase`.\n-    #[derive(Clone, Copy, PartialEq)]\n-    enum WordMode {\n-        /// There have been no lowercase or uppercase characters in the current\n-        /// word.\n-        Boundary,\n-        /// The previous cased character in the current word is lowercase.\n-        Lowercase,\n-        /// The previous cased character in the current word is uppercase.\n-        Uppercase,\n+    let words = s.split_whitespace().collect::<alloc::vec::Vec<_>>();\n+    for (i, word) in words.iter().enumerate() {\n+    with_word(word, f)?;\n+    if i < words.len() - 1 {\n+        boundary(f)?;\n     }\n-\n-    let mut first_word = true;\n-\n-    for word in s.split(|c: char| !c.is_alphanumeric()) {\n-        let mut char_indices = word.char_indices().peekable();\n-        let mut init = 0;\n-        let mut mode = WordMode::Boundary;\n-\n-        while let Some((i, c)) = char_indices.next() {\n-            if let Some(&(next_i, next)) = char_indices.peek() {\n-                // The mode including the current character, assuming the\n-                // current character does not result in a word boundary.\n-                let next_mode = if c.is_lowercase() {\n-                    WordMode::Lowercase\n-                } else if c.is_uppercase() {\n-                    WordMode::Uppercase\n-                } else {\n-                    mode\n-                };\n-\n-                // Word boundary after if current is not uppercase and next\n-                // is uppercase\n-                if next_mode == WordMode::Lowercase && next.is_uppercase() {\n-                    if !first_word {\n-                        boundary(f)?;\n-                    }\n-                    with_word(&word[init..next_i], f)?;\n-                    first_word = false;\n-                    init = next_i;\n-                    mode = WordMode::Boundary;\n-\n-                // Otherwise if current and previous are uppercase and next\n-                // is lowercase, word boundary before\n-                } else if mode == WordMode::Uppercase && c.is_uppercase() && next.is_lowercase() {\n-                    if !first_word {\n-                        boundary(f)?;\n-                    } else {\n-                        first_word = false;\n-                    }\n-                    with_word(&word[init..i], f)?;\n-                    init = i;\n-                    mode = WordMode::Boundary;\n-\n-                // Otherwise no word boundary, just update the mode\n-                } else {\n-                    mode = next_mode;\n-                }\n-            } else {\n-                // Collect trailing characters as a word\n-                if !first_word {\n-                    boundary(f)?;\n-                } else {\n-                    first_word = false;\n-                }\n-                with_word(&word[init..], f)?;\n-                break;\n-            }\n-        }\n     }\n-\n     Ok(())\n }\n \n"
+}

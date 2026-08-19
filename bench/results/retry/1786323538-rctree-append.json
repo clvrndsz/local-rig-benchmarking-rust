@@ -1,0 +1,50 @@
+{
+  "model": "qwen3.6:35b-a3b",
+  "unit": "rctree-append",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 9,
+      "total": 9,
+      "collateral": 1,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "finished",
+      "wall": 572,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 9,
+      "total": 9,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "finished",
+      "wall": 353,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 3068
+    }
+  ],
+  "best": {
+    "passed": 9,
+    "total": 9,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

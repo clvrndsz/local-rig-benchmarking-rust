@@ -1,0 +1,89 @@
+{
+  "model": "gpt-oss:20b",
+  "unit": "heck-transform",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 118,
+      "total": 128,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::snake::tests::test16",
+        "src/lib.rs::snake::tests::test17",
+        "src/lib.rs::snake::tests::test18",
+        "src/lib.rs::snake::tests::test21",
+        "src/lib.rs::snake::tests::test23",
+        "src/lib.rs::train::tests::test16",
+        "src/lib.rs::train::tests::test17",
+        "src/lib.rs::train::tests::test18",
+        "src/lib.rs::train::tests::test21",
+        "src/lib.rs::train::tests::test23"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "finished",
+      "wall": 566,
+      "edits": 3,
+      "newBodies": 3,
+      "digestTokens": 0,
+      "lengthStops": 0,
+      "peakInput": 25348,
+      "maxOutput": 9608
+    },
+    {
+      "attempt": 2,
+      "passed": 118,
+      "total": 128,
+      "collateral": 0,
+      "failing": [
+        "src/lib.rs::snake::tests::test16",
+        "src/lib.rs::snake::tests::test17",
+        "src/lib.rs::snake::tests::test18",
+        "src/lib.rs::snake::tests::test21",
+        "src/lib.rs::snake::tests::test23",
+        "src/lib.rs::train::tests::test16",
+        "src/lib.rs::train::tests::test17",
+        "src/lib.rs::train::tests::test18",
+        "src/lib.rs::train::tests::test21",
+        "src/lib.rs::train::tests::test23"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "finished",
+      "wall": 15,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 2765,
+      "lengthStops": 0,
+      "peakInput": 0,
+      "maxOutput": 0
+    }
+  ],
+  "best": {
+    "passed": 118,
+    "total": 128,
+    "collateral": [],
+    "failing": [
+      "src/lib.rs::snake::tests::test16",
+      "src/lib.rs::snake::tests::test17",
+      "src/lib.rs::snake::tests::test18",
+      "src/lib.rs::snake::tests::test21",
+      "src/lib.rs::snake::tests::test23",
+      "src/lib.rs::train::tests::test16",
+      "src/lib.rs::train::tests::test17",
+      "src/lib.rs::train::tests::test18",
+      "src/lib.rs::train::tests::test21",
+      "src/lib.rs::train::tests::test23"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

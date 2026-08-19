@@ -1,0 +1,110 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "hex-val",
+  "tier": 3,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": true,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 11,
+  "collateral_broken": 3,
+  "compiles": true,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"val\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let byte = bytes[idx];\\n    let c = byte as char;\\n\\n    if !c.is_ascii_hexdigit() {\\n        return Err(FromHexError::InvalidHexCharacter { c, index: idx });\\n    }\\n\\n    let value = match c {\\n        '0'..='9' => c as u8 - b'0',\\n        'a'..='f' => c as u8 - b'a' + 10,\\n        'A'..='F' => c as u8 - b'A' + 10,\\n        _ => unreachable!(),\\n    };\\n\\n    Ok(value)\",\"function\":\"val\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let byte = bytes[idx];\\n    if idx >= bytes.len() {\\n        return Err(FromHexError::InvalidHexCharacter { c: '??', index: idx });\\n    }\\n\\n    let c = byte as char;\\n\\n    if !c.is_ascii_hexdigit() {\\n        return Err(FromHexError::InvalidHexCharacter { c, index: idx });\\n    }\\n\\n    let value = match c {\\n        '0'..='9' => c as u8 - b'0',\\n        'a'..='f' => c as u8 - b'a' + 10,\\n        'A'..='F' => c as u8 - b'A' + 10,\\n        _ => unreachable!(),\\n    };\\n\\n    Ok(value)\",\"function\":\"val\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let byte = bytes[idx];\\n    if idx >= bytes.len() {\\n        return Err(FromHexError::InvalidHexCharacter { c: '�', index: idx });\\n    }\\n\\n    let c = byte as char;\\n\\n    if !c.is_ascii_hexdigit() {\\n        return Err(FromHexError::InvalidHexCharacter { c, index: idx });\\n    }\\n\\n    let value = match c {\\n        '0'..='9' => c as u8 - b'0',\\n        'a'..='f' => c as u8 - b'a' + 10,\\n        'A'..='F' => c as u8 - b'A' + 10,\\n        _ => unreachable!(),\\n    };\\n\\n    Ok(value)\",\"function\":\"val\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let byte1 = bytes[idx];\\n    let byte2 = bytes[idx + 1];\\n\\n    if idx + 1 >= bytes.len() {\\n        return Err(FromHexError::InvalidHexCharacter { c: '�', index: idx });\\n    }\\n\\n    // Convert first byte\\n    let value1 = match byte1 as char {\\n        '0'..='9' => byte1 as u8 - b'0',\\n        'a'..='f' => byte1 as u8 - b'a' + 10,\\n        'A'..='F' => byte1 as u8 - b'A' + 10,\\n        _ => return Err(FromHexError::InvalidHexCharacter { c: byte1 as char, index: idx }),\\n    };\\n\\n    // Convert second byte\\n    let value2 = match byte2 as char {\\n        '0'..='9' => byte2 as u8 - "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    }
+  ],
+  "stop": "timeout",
+  "wall_seconds": 300,
+  "signature": "fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError>",
+  "note": "exact FromHexError payloads, guard ordering",
+  "attributed_failing": [
+    "doc::src/lib.rs - FromHex (line 147)",
+    "doc::src/lib.rs - decode (line 294)",
+    "doc::src/lib.rs - decode_in_slice (line 345)",
+    "doc::src/lib.rs - decode_to_slice (line 315)",
+    "src/lib.rs::test::test_decode",
+    "src/lib.rs::test::test_decode_to_slice",
+    "src/lib.rs::test::test_from_hex_array",
+    "src/lib.rs::test::test_from_hex_okay_bytes",
+    "src/lib.rs::test::test_from_hex_okay_str",
+    "src/lib.rs::test::test_from_hex_whitespace",
+    "src/lib.rs::test::test_invalid_char"
+  ],
+  "collateral_names": [
+    "doc::src/lib.rs - decode_to_slice (line 321)",
+    "doc::src/lib.rs - decode_in_slice (line 351)",
+    "doc::src/lib.rs - decode (line 300)"
+  ],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/hex: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs\t2026-08-07 01:48:59.971380563 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\t2026-08-07 11:04:51.393630521 -0500\n@@ -192,28 +192,34 @@\n ];\n \n #[inline]\n+#[allow(unused_variables, unused_mut)]\n fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError> {\n-    let upper = DECODE_TABLE[bytes[0] as usize];\n-    let lower = DECODE_TABLE[bytes[1] as usize];\n-    if upper == u8::MAX {\n-        return Err(FromHexError::InvalidHexCharacter {\n-            c: bytes[0] as char,\n-            index: idx,\n-        });\n-    }\n-    if lower == u8::MAX {\n-        return Err(FromHexError::InvalidHexCharacter {\n-            c: bytes[1] as char,\n-            index: idx + 1,\n-        });\n+    let byte1 = bytes[idx];\n+    let byte2 = bytes[idx + 1];\n+\n+    if idx + 1 >= bytes.len() {\n+        return Err(FromHexError::InvalidHexCharacter { c: '�', index: idx });\n     }\n-    // upper and lower are only 4 bits large, so of the 8 bits only the first 4 are used.\n-    // this merges the two 4 bit numbers into one 8 bit number:\n-    //\n-    // upper:  0 0 0 0 U U U U\n-    // lower:  0 0 0 0 L L L L\n-    // result: U U U U L L L L\n-    Ok((upper << 4) | lower)\n+\n+    // Convert first byte\n+    let value1 = match byte1 as char {\n+        '0'..='9' => byte1 as u8 - b'0',\n+        'a'..='f' => byte1 as u8 - b'a' + 10,\n+        'A'..='F' => byte1 as u8 - b'A' + 10,\n+        _ => return Err(FromHexError::InvalidHexCharacter { c: byte1 as char, index: idx }),\n+    };\n+\n+    // Convert second byte\n+    let value2 = match byte2 as char {\n+        '0'..='9' => byte2 as u8 - b'0',\n+        'a'..='f' => byte2 as u8 - b'a' + 10,\n+        'A'..='F' => byte2 as u8 - b'A' + 10,\n+        _ => return Err(FromHexError::InvalidHexCharacter { c: byte2 as char, index: idx + 1 }),\n+    };\n+\n+    let combined = (value1 << 4) | value2;\n+\n+    Ok(combined)\n }\n \n #[cfg(feature = \"alloc\")]\n"
+}

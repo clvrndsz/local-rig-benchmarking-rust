@@ -45,11 +45,12 @@ const COLD = JSON.parse(
   readFileSync(new URL("./units-cold.json", import.meta.url), "utf8"),
 );
 
+// REF is the reference tree (has .git, sits at `answers`); WORK the working
+// copies (no .git). Both are derived from $RUST_KATAS — see bench/paths.mjs.
+import { REF, WORK } from "./paths.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
-const KATAS = "/home/clive/Documents/Projects/rust-katas";
-const REF = join(KATAS, "bench-units");      // reference (has .git, has answers)
-const WORK = join(KATAS, "bench-work");      // working copies (no .git)
 
 // --- args ------------------------------------------------------------------
 const argv = process.argv.slice(2);
@@ -313,7 +314,19 @@ function runPi(dir, prompt, timeoutSecs, transcript) {
       if (done) return;
       done = true;
       clearInterval(poll);
-      resolveRun(code === 124 ? "timeout" : "finished");
+      // A session cut off at the context window ends with a clean exit, so it
+      // used to resolve "finished" and score as a cell that simply made no
+      // edit — the same shape as the empty-transcript defect noted below, where
+      // a clean stop reason hid the fact that the model never really ran.
+      // Ported from cell-lib.mjs 2026-08-10; runGuardedPi there is a duplicate
+      // of this runner, and OPEN ISSUE 4 records that patching one and not the
+      // other already cost a sweep restart.
+      let lengthStops = 0;
+      try {
+        lengthStops = (readFileSync(transcript, "utf8").match(/"stopReason":"length"/g) ?? []).length;
+      } catch {}
+      if (code === 124) return resolveRun("timeout");
+      resolveRun(lengthStops > 0 ? "truncated" : "finished");
     });
   });
 }
@@ -393,7 +406,12 @@ for (const [i, { u, mode, rep }] of cells.entries()) {
     .replaceAll("{{SIGNATURE}}", u.signature)
     .replaceAll("{{FILE}}", mode === "cold" ? "src/lib.rs" : u.file)
     .replaceAll("{{LINE}}", String(u.line))
-    .replaceAll("{{FN}}", u.function);
+    .replaceAll("{{FN}}", u.function)
+    // Same substitution as retry.mjs. ladder.mjs builds this filename
+    // dynamically, so a grep for "prompt-unit-insitu" does not find it — which
+    // is exactly how the duplicated runner in OPEN ISSUE 4 keeps biting.
+    .replaceAll("{{BUDGET}}", String(MAX_EDITS))
+    .replaceAll("{{CELL_BUDGET}}", String(CELL_EDITS));
 
   const transcript = join(OUT, `${stamp}-${slug(MODEL)}-${ARM}-${u.name}-${mode}-r${rep}.jsonl`);
   const t0 = Date.now();

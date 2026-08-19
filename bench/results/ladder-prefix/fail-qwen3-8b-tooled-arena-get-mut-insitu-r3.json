@@ -1,0 +1,96 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "arena-get-mut",
+  "tier": 5,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": false,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 1,
+  "attributed_total": 2,
+  "collateral_broken": 0,
+  "compiles": true,
+  "turns": 7,
+  "tool_calls": [
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":160,\"path\":\"src/lib.rs\",\"start\":150}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"tests/\",\"start\":0,\"end\":100}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let index = handle.0;\\nself.data.get_mut(index)\",\"function\":\"get_mut\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let index = handle.index;\\nself.slots.get_mut(index)\",\"function\":\"get_mut\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let index = handle.index as usize;\\nself.slots.get_mut(index)\",\"function\":\"get_mut\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let index = handle.index as usize;\\nself.slots.get_mut(index).map(|slot| &mut slot.value)\",\"function\":\"get_mut\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"let index = handle.index as usize;\\nself.slots.get_mut(index).and_then(|slot| slot.value.as_mut())\",\"function\":\"get_mut\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 108,
+  "signature": "pub fn get_mut(&mut self, handle: Handle<T>) -> Option<&mut T>",
+  "note": "same invariant, read side",
+  "attributed_failing": [
+    "src/lib.rs::tests::get_mut_rejects_a_stale_handle"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0277"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0308"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0308"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/arena: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/arena/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/arena/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/arena/src/lib.rs\t2026-08-07 01:49:14.444499783 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/arena/src/lib.rs\t2026-08-07 04:24:30.505254518 -0500\n@@ -150,13 +150,11 @@\n     }\n \n     /// Mutably borrows the value `handle` refers to.\n+    #[allow(unused_variables, unused_mut)]\n     pub fn get_mut(&mut self, handle: Handle<T>) -> Option<&mut T> {\n-        let slot = self.slots.get_mut(handle.index as usize)?;\n-        if slot.generation != handle.generation {\n-            return None;\n-        }\n-        slot.value.as_mut()\n-    }\n+    let index = handle.index as usize;\n+    self.slots.get_mut(index).and_then(|slot| slot.value.as_mut())\n+}\n \n     /// Removes and returns the value, invalidating every handle to that slot.\n     pub fn remove(&mut self, handle: Handle<T>) -> Option<T> {\n"
+}

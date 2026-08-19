@@ -6,11 +6,217 @@ about; where a claim rests on one run it says so.
 **Read `PROJECT.md` first** for what the system is and why. This file is state,
 findings, and what to do next.
 
-Last session: **2026-08-08 12:00**.
+Last session: **2026-08-18**.
 
 ---
 
-## STATE, 2026-08-08 12:00 — read this before touching anything
+## STATE, 2026-08-18 — the repo went public, and the tree was reverted first
+
+Published to <https://github.com/clvrndsz/local-rig-benchmarking-rust>. Three
+things changed and all three matter to the next measured run.
+
+### 1. The ADVERTISED tree is REVERTED. Done, not pending.
+
+`run-helpers-ab.sh` had left the helpers advertisement in place, in
+`bench/prompt-unit-insitu.md` and in `rust-fill.ts`. The result was already
+known — **advertising changes nothing, 0 helper uses in 144 calls** — so keeping
+it cost comparability against the sweep and the frozen baselines and bought
+nothing. All three copies (prompt, `~/.pi/agent/extensions/`,
+`bench/extensions/`) now match `prompt.bak` and `rust-fill.ts.pre-advertise`.
+
+The `{{BUDGET}}` templating is retained, as intended: that was the bug fix where
+the prompt said FIVE while the harness enforced four, not part of the experiment.
+
+### 2. Paths are behind `RUST_KATAS`, not hard-coded
+
+`bench/paths.mjs` is the single source. `RUST_KATAS` names the directory holding
+`bench-units/` and `bench-work/`; it defaults to `<repo>/katas-build`. **On this
+laptop, export `RUST_KATAS=~/Documents/Projects/rust-katas`** and everything
+behaves exactly as before.
+
+`FILL_TS` now points at the **vendored** `bench/extensions/rust-fill.ts`, not at
+`rust-skills/pi-extensions/`. If you edit the extension, edit it there and copy
+it out — the reverse now silently generates units against a different span
+finder.
+
+Verified after the change: `retry --dry` reads 0/11, `ladder --dry` reads 0 on
+all 20, `sweep-report` still prints 240 chains, and a bootstrap into a clean
+directory regenerates `units-cold.json` byte-identical.
+
+### 3. `katas/bootstrap.sh` builds the units from nothing
+
+Clones the seven upstream crates at their pinned commits, tags each `answers`,
+vendors `iterkata` and `arena` into the same shape, regenerates the 11 cold
+twins, asserts 20/20 units resolve. The rust-katas repo is no longer a
+dependency of the benchmark.
+
+**`iterkata` and `arena` are now public**, so they stop being uncontaminated for
+any model trained after 2026-08-18. That was a deliberate trade for
+reproducibility; the dated claim stays checkable.
+
+### Still open
+
+No `LICENSE` file. Until one exists GitHub grants no reuse rights.
+`THIRD-PARTY.md` carries the upstream provenance either way.
+
+---
+
+## STATE, 2026-08-10
+
+**The sweep is COMPLETE and nothing is running.** 240/240 chains, 5 models,
+8 units, 3 reps, two chain shapes. `node bench/sweep-report.mjs` prints it from
+what is on disk.
+
+```
+model                  solved   wall    FLAT8    WIDE2
+gpt-oss:20b            35/48    5.1h    19/24    16/24
+gemma4:26b-a4b-it-qat  34/48   12.5h    18/24    16/24
+qwen3.6:35b-a3b        29/48   18.5h    14/24    15/24
+qwen3-coder:30b        25/48    3.8h    12/24    13/24
+qwen3:8b               11/48    8.0h     6/24     5/24
+
+FLAT8  69/120  33.9h  318 s/edit       WIDE2  65/120  14.0h  148 s/edit
+```
+
+gemma4:26b's WIDE2 arm has finished, so the "incomplete at 229/240" caveat on
+the chain-shape section is discharged. **WIDE2 stays the default** and its
+reason is untouched: the same solve rate for a third of the wall clock.
+
+### CORRECTION — the digest is NOT what kills FLAT8 sessions
+
+The chain-shape section below recorded that FLAT8 hurts verbose models because
+"the DIGEST grows across eight attempts instead". The growth is real. The
+causal claim is **wrong**, and it is the kind of wrong that costs a session:
+acting on it means compacting the digest, which would change nothing.
+
+Reproduce everything here with `node bench/ctx-budget.mjs` — 317 chains, 940
+sessions, 12,442 assistant messages, read from what the sweep already wrote.
+
+**The digest grows linearly, which is the mechanism working.** One record per
+prior attempt, ~660 tokens each, no nesting or re-inclusion:
+
+```
+FLAT8 digestTokens  attempt  1     2      3      4      5      6      7      8
+             median          0  1946   2645   3471   4121   5056   5951   6574
+```
+
+**Three cuts say it is not the cause:**
+
+- **qwen3.6 dies on 63% of its attempt-1 sessions, where the digest is zero by
+  construction.** Death rate across attempts 1-8 is 63, 63, 63, 100, 67, 83,
+  100, 83 — no trend.
+- **Died and survived carry the SAME digest.** qwen3.6 median 2,379 either way.
+  Zero discriminating power.
+- **The two models with the LARGEST digests never die at all** — qwen3:8b at a
+  median 4,838 over 117 sessions, qwen3-coder:30b at 3,526 over 224. Both zero
+  length stops.
+
+The causality runs backwards from what was recorded: qwen3.6's digest stops
+growing after attempt 2 *because* its attempts die before landing an edit, so
+there are no new bodies to record.
+
+**What actually kills them is generation volume against a SHARED budget.** All
+144 length stops in the corpus, every model, are `input + output = 32768`
+exactly — one budget covering prompt and generation, not an input wall. The
+discriminator is output, not seed:
+
+```
+                     died: medMaxOut   survived: medMaxOut
+qwen3.6:35b-a3b           15,245              3,030
+gpt-oss:20b               15,742              3,002
+```
+
+The digest is 18-38% of peak input even at attempt 8. See **OPEN ISSUE 10** for
+the arithmetic — it is a configuration defect, not a model property.
+
+**What survives from the original claim:** FLAT8 really does relocate context
+growth into the seed rather than removing it. The seed climbs 4,034 -> 12,090
+tokens across the eight attempts while in-session growth stays flat at ~5,000.
+That is worth knowing. It is just not what the length stops are made of.
+
+---
+
+### FIXED 2026-08-10 — truncation is visible, and the seed is budgeted
+
+All in the measurement path. `run-sweep-ab.sh` drives `retry.mjs`, not
+`ladder.mjs`, so this is the code every number in the sweep came through.
+
+**1. A truncated session is no longer recorded as `finished`.** Nothing in the
+live path read `stopReason` at all — only `ladder.mjs` looked, and only for
+`"error"`. A session cut off at the window exited cleanly, made no edit, and
+was scored as an attempt where the model chose not to act. **144 of 952
+transcripts in the corpus contain a length stop and every one was recorded that
+way.** `runGuardedPi` now resolves `truncated`, and each attempt records
+`lengthStops`, `peakInput` and `maxOutput` — so the next analysis does not have
+to re-parse 2,500 transcripts to ask whether the window was the reason.
+
+**2. The digest budget comes from the model, not a constant.**
+`bench/model-budget.mjs`: `seedMax = window - reserve - growth`, where `reserve`
+is that model's measured p90 output. `DIGEST_MAX_TOKENS` was a flat 12,000 with
+no relation to the window, the model, or how much the model generates.
+
+**It is capped at that legacy 12,000 and may only ever tighten.** The defect was
+a budget too LARGE for verbose models; letting it grow where it computes larger
+(qwen3-coder computes 25,764) would change what every safe model receives and
+cost comparability against the sweep and the frozen baselines for no measured
+gain. Only the two models with negative headroom move.
+
+```
+                        seed budget   digest budget
+qwen3-coder:30b              25,764          12,000   unchanged
+qwen3:8b                     18,790          12,000   unchanged
+gpt-oss:20b                  15,818          12,000   unchanged
+gemma4:26b-a4b-it-qat         9,877           6,377   TIGHTENED
+qwen3.6:35b-a3b               5,018           1,518   TIGHTENED, and TIGHT
+```
+
+**3. It refuses a model that cannot finish a turn**, and warns when the digest
+budget falls under 2k — the point where the retry loop is nominally running but
+attempt 2 opens knowing almost nothing about attempt 1. qwen3.6 is the TIGHT
+case, and it is a warning rather than a refusal: it can still be measured, its
+numbers just have to be read as measuring the window rather than the model.
+
+**The budget is a target, not a cap.** The digest ladder bottoms out rather
+than cutting compiler output — on a 5-attempt `glob-matches-from` chain it
+floors at ~3,171 tokens however small the budget. So qwen3.6 will still be
+handed more than its 1,518. `retry.mjs` now prints a NOTE whenever the seed
+exceeds the budget, because a preflight number that is silently not honoured is
+the same defect as a gate that prints "all gates passed".
+
+**What this does NOT do: it cannot save qwen3.6.** p90 output 21,750 against a
+32,768 window shared with the prompt means no seed size makes it safe. The
+options are a larger window (RAM-bound on this box) or a less verbose model.
+What is bought is that the arithmetic is stated BEFORE a 16-hour run instead of
+being inferred from the wreckage afterwards.
+
+**Ported to `ladder.mjs` as well.** Its duplicate copy of the runner got the
+same detection, because OPEN ISSUE 4 records that patching one copy and not the
+other already cost a sweep restart.
+
+**Verified:** `node bench/ladder.mjs --dry` — floor 0 on every unit, scoring
+untouched. The truncation regex agrees with a full JSON parse on 400/400
+transcripts. Two live qwen3-coder cells solved 4/4 with the new fields
+populated. Smoke test
+(`bench/scripts/smoke.sh`, qwen3-coder:30b) — A solved 4/4 attempt 1; B hex-val
+solved 11/11 on attempt 2 from a 2,952-token seed after attempt 1 scored 0/11,
+which is the digest chain working end to end; C rctree-append solved 9/9 on
+attempt 1; D and E ran their full two attempts on seeds of 4,792 and 5,905.
+
+**One check failed and it is a precondition, not a regression:** C asserts
+`attempts.length > 1` so that the digest chain is exercised, and C solved on the
+first attempt — rctree-append is 1/3 for this model on the rescored baseline, so
+a first-attempt solve is inside its variance. The chain it exists to check was
+exercised by B, D and E instead. Worth making C tolerant of a first-attempt
+solve, or pointing it at a unit this model cannot solve outright.
+
+**One wrinkle in that run, stated for the record:** the legacy cap landed
+between C and D, so A-C ran at a computed digest budget of 22,264 and D-E at the
+capped 12,000. Every observed seed was 2,952-5,905 tokens, far under both, so no
+result in the run depended on the difference.
+
+---
+
+## STATE, 2026-08-08 12:00 — the instrument fixes, still in force
 
 **The sweep has still not started, and the reason is good.** Diagnosing the
 digest turned up two defects in the harness itself, both upstream of it, both
@@ -212,10 +418,11 @@ healthy 42.7 tok/s and failed 93 cells). **The only check that works is running
 one real cell and looking for a structured `toolCall` in the transcript.** Nine
 minutes, before every sweep, for every model that has not run.
 
-### The sweep now running
+### The sweep — COMPLETE, 240/240
 
-`bash $J/run-sweep-ab.sh`, launched 2026-08-08 05:59, under `nohup`.
-4 models x 8 units x 3 reps x 2 chain shapes = 192 chains, ~16h estimated.
+`bash $J/run-sweep-ab.sh`, launched 2026-08-08 05:59 under `nohup`; finished,
+with the gemma4:26b follow-on landing on top of it. 5 models x 8 units x 3 reps
+x 2 chain shapes = 240 chains. Results in the STATE section at the top.
 
 The two shapes are **budget-matched at 8 compiler round-trips**:
 
@@ -436,8 +643,15 @@ buys nothing for it. `bench/retry.mjs` now defaults to `--attempts 2
 
 **FLAT8 also loses on the axis it was built to win, which was the surprise.** It
 exists to stop context growing by never iterating in-session. It does — and the
-DIGEST grows across eight attempts instead. For verbose models that is worse
-than the in-session growth it replaced:
+growth moves into the SEED instead: 4,034 -> 12,090 tokens across the eight
+attempts, while in-session growth stays flat at ~5,000.
+
+> **CORRECTED 2026-08-10.** This paragraph used to continue "for verbose models
+> that is worse than the in-session growth it replaced", blaming the digest for
+> the length stops below. That is wrong: the stops are `input + output = 32768`
+> on a budget shared with generation, and the models carrying the largest
+> digests never die. See the correction in the STATE section at the top, and
+> OPEN ISSUE 10. The table below is real data and stands.
 
 ```
                    FLAT8 length-stops   WIDE2 length-stops   peak input
@@ -449,13 +663,22 @@ qwen3:8b                0/155                 0/43              23,966
 ```
 
 qwen3.6 loses **62% of its FLAT8 sessions** to the 32,768 wall and still solves
-29/48, which says something about the model and nothing good about the shape.
+29/48. That was read as saying something about the model. It says something
+about the configuration — its p90 output is 21,750 tokens against a 32,768
+window shared with the prompt, so it cannot finish a long generation from any
+seed. OPEN ISSUE 10.
 
 **gpt-oss is the exception and the reason to keep FLAT8 available.** It is the
 one model whose context pressure comes from its own reasoning rather than from
 the seed — 4% deaths under FLAT8 against 14% under WIDE2 — and the only one
 where FLAT8 wins on solves, 19/24 against 16/24. Reach for `--attempts 8
 --max-edits 1` for that profile; otherwise the default.
+
+**One caveat on that reading, added 2026-08-10.** Of gpt-oss's 8 length-stopped
+messages the median is 28,623 input against 4,361 output — an input-heavy death,
+the opposite profile to qwen3.6's 20,161 against 12,607. So "its pressure comes
+from its own reasoning rather than the seed" is not what its truncations look
+like. n=8, so this is a pointer for the next look, not a finding.
 
 **Caveats.** gpt-oss's +3 is one unit's worth of reps and is not significant on
 its own. gemma4:26b's WIDE2 arm was still finishing at 229/240, so its
@@ -531,6 +754,15 @@ something about the harness or the unit, not about the model. Start there.
   of the commit; nothing enforces it. A `diff` in the audit would do.
 - **`ladder.mjs` still carries its own copies** of scoring and reset logic
   beside `cell-lib.mjs`.
+- **The sweep scripts were not versioned — FIXED 2026-08-10.** This file cites
+  `$J/...` 17 times; `$J` was `/home/clive/.claude/jobs/b6ef7c94/tmp`, a Claude
+  job scratch directory removed when that job is deleted, and `smoke.sh`,
+  `run-sweep-ab.sh`, `run-retry.sh`, `run-gemma26-followon.sh`,
+  `run-helpers-ab.sh`, `install.sh`, `verify.mjs` and `ctxgrow.mjs` existed
+  there and nowhere else. They are now in **`bench/scripts/`**, with the
+  hardcoded `J=` replaced by `J="${J:-<script's own dir>}"` so logs still land
+  somewhere sensible and the old location can still be forced. The `$J/`
+  references in this file should be read as `bench/scripts/`.
 - **`maxTokens` is not enforced.** gemma4:12b emitted 9,190 output tokens in one
   turn from a model declared far lower.
 
@@ -648,6 +880,166 @@ bench prompt or tools. If decomposition is to be tried seriously, the question
 is whether a *planning* step that fixes the type shape first — what each helper
 borrows versus owns, which is precisely where the spec predicts trouble — beats
 handing the model a `helpers` array it does not know it has.
+
+### 9 — RESOLVED AT STAGE 1, 2026-08-11. Advertising is not the constraint.
+
+The experiment in `bench/scripts/run-helpers-ab.sh` ran: TOLD arm only, 30
+chains, gpt-oss:20b and qwen3-coder:30b x 5 units x 3 reps, WIDE2. The control
+is the sweep itself — same units, same models, same shape, read from
+`sweep-manifest.tsv` — by Clive's call, since re-running a silent arm would
+have spent 2.6h rediscovering 0/3 on glob and heck.
+
+```
+arm               chains  fill_fn  with-helpers    rate
+SWEEP (control)       30      118             0    0.00%
+TOLD                  30      144             0    0.00%
+```
+
+**Zero. Not "barely moved" — zero helpers supplied in 144 calls**, with the
+capability, its placement, and the per-function budget all stated as facts in
+the prompt and the tool schema.
+
+**And it had every opportunity.** The objection that the models never reach
+`fill_fn` on the hard units is answered by the per-unit counts:
+
+```
+                                      sweep fill_fn   TOLD fill_fn   w/helpers
+glob-matches-from   qwen3-coder:30b             24             24           0
+heck-transform      qwen3-coder:30b             24             24           0
+heck-transform      gpt-oss:20b                  5             13           0
+glob-matches-from   gpt-oss:20b                  2              0           0
+```
+
+24 is the ceiling — 3 reps x 2 attempts x 4 edits. qwen3-coder spent its ENTIRE
+budget on both wall units, 48 maximal-opportunity calls on exactly the two
+functions decomposition was hypothesised for, and never once touched the
+parameter. gpt-oss on `glob-matches-from` is the other failure and a different
+one: it made 0 edits under TOLD and 2 in the sweep — it does not attempt the
+unit at all.
+
+**So the 0.2% was never "the models do not know they can".** They are told, in
+two places, in the form this project has established works, and they still do
+not. Per the spec's own gate, **no decomposition measurement follows** — the
+capability is not being declined for lack of information.
+
+**Stage 2 is not readable and is not a verdict on decomposition.** The walls are
+unchanged: `glob-matches-from` 0/6 and `heck-transform` 0/6 across both models,
+identical to the sweep.
+
+**One thing to watch, not yet a finding.** The easy control units went 11/12
+solved in the sweep to 7/12 under TOLD (rctree-append 3/3->1/3 for gpt-oss,
+semver 2/3->1/3 for qwen3-coder), with MORE fill_fn calls, not fewer. Two
+variables changed, not one — the budget is templated now, so the prompt says
+"4" where the sweep said "FIVE" while enforcing 4. At n=12 per arm this is not
+significant. If it is real, the reading would be that a longer prompt costs
+attention on units that were already solved, which would be worth knowing.
+
+### 11. PARKED — the digest dedups bodies, but not diagnoses
+
+Opened 2026-08-11, parked by Clive for later. Everything below is measured and
+reproducible from what is on disk; nothing has been built.
+
+The digest has two stated jobs: carry facts so they are not rediscovered, and
+carry attempts so the model cannot silently repeat itself. The second is
+enforced concretely — a repeated body renders as "**Byte-identical to attempt
+3.** It produced the same result then." **There is no equivalent for a repeated
+DIAGNOSIS**, and the models need one:
+
+```
+multi-attempt chains                                              221
+ ...that re-hit a type-shape fact already paid for                 30  (14%)
+distinct (error, symbol, type) occurrences                        218
+ ...that were repeats                                             164  (75%)
+```
+
+```
+1786187827-rctree-append  a2: E0599 borrow_mut@std::rc::Weak<T, A>
+1786187827-rctree-append  a3: E0599 borrow_mut@std::rc::Weak<T, A>
+1786187827-rctree-append  a4: E0599 borrow_mut@std::rc::Weak<T, A>
+1786187827-rctree-append  a5: E0599 borrow_mut@std::rc::Weak<T, A>
+```
+
+**The proposal.** Same mechanism as `attemptBodies`, applied to diagnostics:
+regex the transcript for the dominant shape errors (E0599 3,484 in corpus;
+E0308 4,190; E0609 1,557; E0061 938), dedup by `(code, symbol, type)`, render a
+flat list of what the compiler has already established for this function.
+
+**The design detail that matters: put it OUTSIDE the per-attempt records.** The
+compaction ladder drops bodies, then long diffs, then whole RECORDS — so today
+the hardest-won facts are among the first things discarded when context
+tightens, which now happens by design on gemma4:26b and qwen3.6.
+
+**Why it obeys the rule.** It states what rustc found; it does not tell the
+model what to do. Mechanical, deterministic, no summariser.
+
+**Pre-registered metric and baseline:** repeat rate of `(code, symbol, type)`
+within a chain, currently **75%**.
+
+**Two things checked that shape it.**
+
+- **rustdoc JSON is not available.** Only stable 1.97.1 and 1.92.0 installed, no
+  nightly, and `--output-format json` needs it. It would give the exact std type
+  surface these models keep guessing wrong, so it is worth an install if this is
+  taken further — but it is not a free harvest today.
+- **Amplifying rustc's `help:` lines is NOT the move.** They already reach the
+  model (~4,000 in corpus; `MAX_DIAG = 400` in `attempt-digest.mjs` turns out to
+  be DEAD CODE, so nothing is truncated — delete it). But for the repeating case
+  rustc says "trait `BorrowMut` ... is implemented but not in scope" and "there
+  is a method `borrow` with a similar name", when the actual fix is
+  `.upgrade()` on the `Weak`. The suggestion is a plausible red herring and the
+  model follows it repeatedly. The value is in recording that a line of attack
+  was tried and rejected, which a ledger does and a suggestion does not.
+
+**Honest sizing.** 218 occurrences is a small base and this touches 14% of
+multi-attempt chains. It will not crack `glob-matches-from`. Worth building
+because it is cheap and mechanically certain, not because it moves the frontier.
+OPEN ISSUE 8's closure-unit falsifier is still the cheapest decisive experiment
+on the board.
+
+### 10. The context budget is over-committed by configuration — belongs at the TOP by damage
+
+Opened 2026-08-10. `~/.pi/agent/models.json` declares, for qwen3.6:35b-a3b,
+gpt-oss:20b and qwen3-coder:30b:
+
+```
+contextWindow = 32768
+maxTokens     = 16384      <- exactly half the window
+```
+
+Nothing reserves generation headroom, so the two numbers can each be satisfied
+and jointly violated. Measured need against the 32,768 ceiling — peak input plus
+p90 output per model, `node bench/ctx-budget.mjs`:
+
+```
+model                     medFirstIn  p90MaxOut  need(in+out)  headroom
+qwen3-coder:30b               8,385      1,004        14,610    +18,158
+qwen3:8b                      9,491      7,978        19,168    +13,600
+gpt-oss:20b                   4,981     10,950        24,230     +8,538
+gemma4:26b-a4b-it-qat         7,709     16,891        34,131     -1,363
+qwen3.6:35b-a3b               7,560     21,750        40,271     -7,503
+```
+
+**The two models with negative headroom are exactly the two that die** — 41 of
+54 and 32 of 69 of their FLAT8 sessions. The three with positive headroom
+account for ONE length stop between them across 382 sessions. That is
+arithmetic, not a model property.
+
+Two consequences:
+
+- **qwen3.6's 29/48 is not a clean model result.** It is depressed by a harness
+  misconfiguration — the same caveat OPEN ISSUE 1 raised for gpt-oss and then
+  cleared. Do not rank it against the others until this is fixed.
+- **A truncation is scored as a failure to edit.** The session dies mid-message,
+  often mid-tool-call, and the attempt records no new body. In the results that
+  is indistinguishable from a model that read the crate and chose not to act —
+  which is the same class of defect as `all gates passed`: the harness asserting
+  something about the model that is really about itself.
+
+**The fix is to reserve headroom, not to shrink the digest.** Bound the seed at
+`contextWindow - reserve`, where `reserve` is that model's measured p90 output,
+and fail loudly when the seed will not fit rather than letting the session be
+truncated silently. `bench/attempt-digest.mjs` already has a ceiling — it is a
+fixed 12,000 with no relation to the window, to the reserve, or to the model.
 
 ### Also worth watching in this sweep
 

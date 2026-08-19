@@ -4,6 +4,14 @@ A single overview of the whole system: the goal, the hardware it has to live
 within, how pi is wired up, what each tool exists for, and what the metrics
 actually mean. Individual components have their own docs; this is the map.
 
+> Written before the repo was published, and kept as the architecture document.
+> For the current entry points see [README.md](README.md),
+> [RESULTS.md](RESULTS.md) and [SETUP.md](SETUP.md); where this file and
+> `SETUP.md` disagree on a config value, `SETUP.md` is current. The hardware
+> table below reads 12 GB VRAM / 15 GB RAM — corrected later in `RESTART.md`
+> under "Verified hardware and serving config", which measured 16 GB of RAM and
+> a ~27 GB/s bandwidth ceiling.
+
 ---
 
 ## The goal

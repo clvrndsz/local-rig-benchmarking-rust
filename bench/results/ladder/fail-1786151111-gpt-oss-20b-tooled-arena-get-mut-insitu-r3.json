@@ -1,0 +1,34 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "arena-get-mut",
+  "tier": 5,
+  "category": [
+    "LAW"
+  ],
+  "contaminated": false,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 2,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 1,
+  "tool_calls": [],
+  "stop": "finished",
+  "wall_seconds": 4,
+  "signature": "pub fn get_mut(&mut self, handle: Handle<T>) -> Option<&mut T>",
+  "note": "same invariant, read side",
+  "attributed_failing": [
+    "src/lib.rs::tests::get_mut_rejects_a_stale_handle",
+    "src/lib.rs::tests::get_mut_writes_through"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/arena: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/arena/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/arena/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/arena/src/lib.rs\t2026-08-07 01:49:14.444499783 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/arena/src/lib.rs\t2026-08-08 00:18:10.450552552 -0500\n@@ -150,12 +150,12 @@\n     }\n \n     /// Mutably borrows the value `handle` refers to.\n+    #[allow(unused_variables, unused_mut)]\n     pub fn get_mut(&mut self, handle: Handle<T>) -> Option<&mut T> {\n-        let slot = self.slots.get_mut(handle.index as usize)?;\n-        if slot.generation != handle.generation {\n-            return None;\n-        }\n-        slot.value.as_mut()\n+        todo!()\n+\n+\n+\n     }\n \n     /// Removes and returns the value, invalidating every handle to that slot.\n"
+}

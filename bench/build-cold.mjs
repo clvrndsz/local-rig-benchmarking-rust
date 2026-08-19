@@ -27,11 +27,10 @@ import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUnits } from "./units-read.mjs";
 import { runTests } from "./test-names.mjs";
+import { REF, FILL_TS } from "./paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REF = "/home/clive/Documents/Projects/rust-katas/bench-units";
 const COLD = join(REF, "cold");
-const FILL_TS = "/home/clive/Documents/Projects/rust-skills/pi-extensions/rust-fill.ts";
 
 // Same lift as build-units.mjs. Duplicated deliberately: both pull from the one
 // source of truth in rust-fill.ts, so they cannot drift from the shipped

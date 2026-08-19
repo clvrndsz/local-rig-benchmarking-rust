@@ -55,6 +55,15 @@ struct Cli {
     #[arg(long)]
     dry: bool,
 
+    /// Check every task's success_cmd discriminates, then exit.
+    ///
+    /// An oracle nobody has verified is worse than none: a mistyped feature
+    /// name or a shell quoting slip makes every cell unsolvable, and that reads
+    /// as a model result. Runs each command at the gutted baseline (must fail)
+    /// and at the answers commit (must pass).
+    #[arg(long)]
+    verify_oracles: bool,
+
     /// Repetitions per cell.
     ///
     /// Three runs of `hex` on identical setups produced 26/27, 12/14 and a
@@ -145,6 +154,31 @@ struct Task {
     /// "solved" marks a control task that should already pass at baseline.
     #[serde(default)]
     control: Option<String>,
+
+    /// The command that decides `solved` for this task, run in the crate root.
+    ///
+    /// The default rubric — all tests green — is not every task's finish line.
+    /// logstat's own PATTERNS.md says verbatim that it is done when
+    /// `cargo clippy --all-targets -- -W clippy::pedantic` is silent and
+    /// `cargo test` is green, which is stricter than the pedantic delta the
+    /// harness was scoring it on. fetchcfg's is a feature-gated suite plus
+    /// `-D warnings`. Scoring a task on a rubric that is not its own produces a
+    /// number nobody asked for.
+    ///
+    /// Exit zero means solved. The pedantic delta stays recorded either way, as
+    /// the gradient: 117 -> 18 is worth reading even when the honest answer is
+    /// "not solved".
+    #[serde(default)]
+    success_cmd: Option<String>,
+
+    /// Prompt file for this task, overriding the per-track default.
+    ///
+    /// fetchcfg and pinstate need a redesign brief that permits creating types;
+    /// the shared refactor prompt forbids it. Having this per task also lets the
+    /// capstone SPEC.md special case be deleted rather than joined by a second
+    /// one.
+    #[serde(default)]
+    prompt: Option<String>,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -157,7 +191,15 @@ struct Cell {
     /// a cell without one cannot be interpreted.
     run: u32,
     /// "crate" (one session) or "fn" (one session per function, via rust-drive).
+    ///
+    /// This is the structure that actually ran, not the one asked for. Driver
+    /// mode only means something where there are `todo!()` bodies to enumerate,
+    /// so `--units fn` silently downgrades off the construction track; recording
+    /// the request here labelled every refactor row as a driver run that never
+    /// happened, and filed them under a condition no crate-mode row can join.
     units: String,
+    /// What `--units` asked for, kept when it differs from what ran.
+    units_requested: String,
     /// Whether the repair playbook was force-fed on retries. Part of the
     /// grouping key, so the two conditions never average together.
     repair_skill: bool,
@@ -256,6 +298,27 @@ fn main() -> Result<()> {
         .filter(|t| only.as_ref().is_none_or(|o| o.contains(&t.name)))
         .filter(|t| cli.track.as_ref().is_none_or(|tr| &t.track == tr))
         .collect();
+
+    // Before anything is scored. An unverified oracle turns a harness fault
+    // into what looks like a model failure, which is the expensive kind.
+    if cli.verify_oracles {
+        return verify_oracles(&root, &tasks);
+    }
+
+    // rust-drive's per-unit prompt hardcodes its tool vocabulary — "Call
+    // `fill_fn`... Do not use `edit`, `write` or `bash`" — but the baseline arm
+    // runs pi with --no-extensions, where `fill_fn` does not exist. The model
+    // would be ordered to call a tool it cannot see while forbidden the only
+    // tools it has, scoring a guaranteed zero that reads as evidence the
+    // extensions help. Refusing is better than fixing the prompt: driver mode is
+    // being retired in favour of medium-complexity tasks, so the crate path —
+    // which already selects a tool-agnostic prompt per arm — is the one to use.
+    if cli.units == "fn" && cli.arm == "baseline" {
+        anyhow::bail!(
+            "--units fn --arm baseline is not a valid comparison: the driver's \
+             prompt names fill_fn, which --no-extensions removes. Use --units crate."
+        );
+    }
 
     let models: Vec<String> = if cli.dry {
         vec!["<dry>".to_string()]
@@ -484,6 +547,19 @@ fn append_jsonl(path: &Path, cell: &Cell) {
     }
 }
 
+/// Whether this cell is actually driven one function at a time.
+///
+/// Driver mode enumerates `todo!()` functions, so it only means anything on the
+/// construction track. A refactor task has no placeholders — the driver would
+/// find zero units, run zero sessions, and score the cell as if the model had
+/// declined to work.
+///
+/// This is a function rather than two inline conditions because the label and
+/// the behaviour were computed separately and had already drifted apart.
+fn driver_mode(cli: &Cli, task: &Task) -> bool {
+    cli.units == "fn" && task.track == "construction"
+}
+
 fn run_cell(
     cli: &Cli,
     root: &Path,
@@ -505,10 +581,12 @@ fn run_cell(
         dir.display()
     );
 
+    let driven = driver_mode(cli, task);
     let mut cell = Cell {
         run: rep,
-        units: cli.units.clone(),
-        repair_skill: cli.units == "fn" && !cli.no_repair_skill,
+        units: if driven { cli.units.clone() } else { "crate".to_string() },
+        units_requested: cli.units.clone(),
+        repair_skill: driven && !cli.no_repair_skill,
         model: model.to_string(),
         task: task.name.clone(),
         track: task.track.clone(),
@@ -533,12 +611,20 @@ fn run_cell(
         // comparison is prompt+tooling against prompt+tooling, which is the
         // honest unit — nobody would ship the extensions with a prompt that
         // never mentions them.
-        let prompt_file = match task.track.as_str() {
-            "refactor" => "bench/prompt-refactor.md".to_string(),
-            // A capstone's brief *is* its spec.
-            "capstone" => format!("bench/capstones/{}/SPEC.md", task.name),
-            _ if cli.arm == "baseline" => "bench/prompt-construction.md".to_string(),
-            _ => "bench/prompt-construction-fill.md".to_string(),
+        // A per-task prompt wins over the track default. fetchcfg and pinstate
+        // need a brief that permits creating types, which the shared refactor
+        // prompt forbids; without this they would be scored against a rule their
+        // own PATTERNS.md contradicts.
+        let prompt_file = if let Some(custom) = &task.prompt {
+            custom.clone()
+        } else {
+            match task.track.as_str() {
+                "refactor" => "bench/prompt-refactor.md".to_string(),
+                // A capstone's brief *is* its spec.
+                "capstone" => format!("bench/capstones/{}/SPEC.md", task.name),
+                _ if cli.arm == "baseline" => "bench/prompt-construction.md".to_string(),
+                _ => "bench/prompt-construction-fill.md".to_string(),
+            }
         };
         let prompt = std::fs::read_to_string(&prompt_file)
             .with_context(|| format!("reading {prompt_file}"))?;
@@ -548,15 +634,11 @@ fn run_cell(
             sanitize(model),
             task.name
         ));
-        // Driver mode enumerates `todo!()` functions, so it only means anything
-        // on the construction track. A refactor task has no placeholders — the
-        // driver would find zero units, run zero sessions, and score the cell
-        // as if the model had declined to work.
-        if cli.units == "fn" && task.track == "construction" {
+        if driven {
             // The driver owns the loop: one session per unimplemented function,
             // with its own gating and best-state snapshot. Metrics come from
             // the per-unit transcripts it leaves behind.
-            run_driver(cli, model, &dir, task.timeout_secs, stamp, rep, &mut cell)?;
+            run_driver(cli, model, &dir, task, stamp, rep, &mut cell)?;
         } else {
             let outcome = run_pi(cli, model, &dir, &prompt, task.timeout_secs, &transcript)?;
             cell.timed_out = outcome == PiOutcome::TimedOut;
@@ -613,6 +695,15 @@ fn reset_task(dir: &Path, task: &Task) -> Result<()> {
 /// `cargo init` so the crate name is fixed — the hidden acceptance tests do
 /// `use <name>::...` and would not compile against an arbitrary name.
 fn reset_capstone(dir: &Path, task: &Task) -> Result<()> {
+    // This deletes a directory computed from a string in tasks.toml. An empty
+    // or mistyped `path` would resolve to the repo root and take the whole
+    // project with it, so the scratch location is a precondition, not a
+    // convention.
+    anyhow::ensure!(
+        task.path.contains("scratch"),
+        "refusing to wipe {}: a capstone `path` must live under bench/scratch/",
+        dir.display()
+    );
     let _ = std::fs::remove_dir_all(dir);
     std::fs::create_dir_all(dir.join("src"))?;
     std::fs::write(
@@ -624,6 +715,50 @@ fn reset_capstone(dir: &Path, task: &Task) -> Result<()> {
     )?;
     std::fs::write(dir.join("src/lib.rs"), "")?;
     std::fs::write(dir.join("src/main.rs"), "fn main() {}\n")?;
+    Ok(())
+}
+
+/// Runs every declared `success_cmd` against both ends of its task and reports
+/// whether it actually discriminates.
+///
+/// The same role `control = "solved"` plays for strsim-rs, applied to oracles.
+fn verify_oracles(root: &Path, tasks: &[Task]) -> Result<()> {
+    let mut checked = 0;
+    let mut bad = 0;
+
+    for task in tasks {
+        let Some(cmd) = task.success_cmd.as_ref() else {
+            continue;
+        };
+        checked += 1;
+        let dir = root.join(&task.path);
+        println!("\n=== {} ===\n  {cmd}", task.name);
+
+        reset_task(&dir, task)?;
+        let at_baseline = run_oracle(&dir, task).unwrap_or(false);
+
+        // The answers tag is deleted during a normal run; check out the commit
+        // directly so this works either way.
+        git(&dir, &["checkout", "--detach", &task.answers])?;
+        let at_answers = run_oracle(&dir, task).unwrap_or(false);
+        restore_task(&dir, task)?;
+
+        let ok = !at_baseline && at_answers;
+        if !ok {
+            bad += 1;
+        }
+        println!(
+            "  baseline: {}  answers: {}  -> {}",
+            if at_baseline { "PASS (should FAIL)" } else { "fail (correct)" },
+            if at_answers { "pass (correct)" } else { "FAIL (should PASS)" },
+            if ok { "ok" } else { "BROKEN ORACLE" },
+        );
+    }
+
+    println!("\n{checked} oracle(s) checked, {bad} broken");
+    if bad > 0 {
+        anyhow::bail!("{bad} oracle(s) do not discriminate — fix before scoring anything");
+    }
     Ok(())
 }
 
@@ -755,12 +890,22 @@ fn run_driver(
     cli: &Cli,
     model: &str,
     dir: &Path,
-    timeout_secs: u64,
+    task: &Task,
     stamp: u64,
     rep: u32,
     cell: &mut Cell,
 ) -> Result<()> {
-    let unit_out = cli.out.join(format!("drive-{stamp}-r{rep}"));
+    let timeout_secs = task.timeout_secs;
+    // Keyed the same way as the crate-mode transcript name: model, task, rep.
+    // Without the first two this directory was shared by every fn-mode cell at
+    // the same repetition, and the read_dir below — which parses *everything*
+    // it finds into the current cell — made each row inherit the turns, tool
+    // calls, tool errors and tokens of every cell that ran before it.
+    let unit_out = cli.out.join(format!(
+        "drive-{stamp}-{}-{}-r{rep}",
+        sanitize(model),
+        task.name
+    ));
     std::fs::create_dir_all(&unit_out)?;
 
     let out = Command::new(&cli.driver)
@@ -845,9 +990,19 @@ fn kill_group(pid: u32) {
 #[cfg(not(unix))]
 fn kill_group(_pid: u32) {}
 
-/// Tools that change a file. `fill_fn` and `rust_write` are the supported
-/// route; `edit`/`write` are pi's built-ins, used by the baseline arm.
-const MUTATION_TOOLS: &[&str] = &["edit", "write", "fill_fn", "rust_write", "replace_lines"];
+/// Tools that change a file. `fill_fn`, `replace_fn` and `rust_write` are the
+/// supported route; `edit`/`write` are pi's built-ins, used by the baseline arm.
+///
+/// `replace_lines` is no longer registered by any extension, but stays here so
+/// that re-parsing an archived transcript still counts its calls.
+const MUTATION_TOOLS: &[&str] = &[
+    "edit",
+    "write",
+    "fill_fn",
+    "replace_fn",
+    "rust_write",
+    "replace_lines",
+];
 
 /// Whether a tool result reports failure.
 ///
@@ -866,6 +1021,14 @@ fn is_tool_failure(v: &Value, text: &str) -> bool {
         "No function named",
         "Missing required argument",
         "Not a directory",
+        // A refusal is a failed edit, not a successful one. `fill_fn` declines
+        // an unbalanced body with "Did not write ...", and every guard added
+        // since answers with "Refused: ...". Without these two, a truncated
+        // body that was correctly rejected still landed in `edits_succeeded`,
+        // and `mine-failures.js` — which does count them — disagreed with this
+        // parser on the same transcript.
+        "Refused",
+        "Did not write",
     ];
     PREFIXES.iter().any(|p| text.starts_with(p))
 }
@@ -924,7 +1087,10 @@ fn parse_transcript(path: &Path, cell: &mut Cell) {
 
                 // The extensions gate every mutation themselves, so a fill or a
                 // write is also a compiler consultation.
-                if matches!(name.as_str(), "fill_fn" | "rust_write" | "rust_gate") {
+                if matches!(
+                    name.as_str(),
+                    "fill_fn" | "replace_fn" | "rust_write" | "rust_gate"
+                ) {
                     cell.gate_invocations += 1;
                     seen_gate = true;
                 }
@@ -1026,7 +1192,16 @@ fn score(cli: &Cli, dir: &Path, task: &Task, cell: &mut Cell) {
         })
         .unwrap_or(0);
 
-    if task.track == "refactor" {
+    // A task that declares its own finish line is scored on it. The default
+    // rubric is a reasonable guess, not every task's definition of done —
+    // scoring logstat on a pedantic delta when its own PATTERNS.md asks for
+    // pedantic *silence* measures something nobody asked for.
+    if let Some(ok) = run_oracle(dir, task) {
+        // tests_passed > 0 is load-bearing for the same reason the capstone
+        // branch carries it: a mistyped feature name compiles nothing, runs no
+        // tests, and exits zero vacuously.
+        cell.solved = ok && cell.tests_passed > 0;
+    } else if task.track == "refactor" {
         // clippy cannot lint what does not compile, so a broken build makes the
         // pedantic count collapse and *look* like a large improvement. Observed
         // on the first real refactor run: logstat 121 -> 18 and fetchcfg 16 -> 1,
@@ -1123,9 +1298,35 @@ fn capstone_features(dir: &Path, task: &Task, cell: &mut Cell) {
     }
 }
 
+/// Runs a task's declared success command in the crate root, or None if it has
+/// none. Exit zero means solved.
+///
+/// Bounded like every other subprocess here — an oracle that hangs would take
+/// the sweep with it, which is how `pedantic_count` once behaved.
+fn run_oracle(dir: &Path, task: &Task) -> Option<bool> {
+    let cmd = task.success_cmd.as_ref()?;
+    let out = Command::new("timeout")
+        .arg("600")
+        .args(["bash", "-lc", cmd])
+        .current_dir(dir)
+        .output()
+        .ok()?;
+    Some(out.status.success())
+}
+
 fn pedantic_count(dir: &Path) -> Option<usize> {
-    let out = Command::new("cargo")
-        .args(["clippy", "--all-targets", "--", "-W", "clippy::pedantic"])
+    // Every other subprocess here is bounded; this one was not, so a clippy run
+    // that hung took the whole sweep with it.
+    let out = Command::new("timeout")
+        .arg("300")
+        .args([
+            "cargo",
+            "clippy",
+            "--all-targets",
+            "--",
+            "-W",
+            "clippy::pedantic",
+        ])
         .env("CARGO_TERM_COLOR", "never")
         .current_dir(dir)
         .output()
@@ -1326,10 +1527,12 @@ fn render_markdown(cells: &[Cell]) -> String {
 
     let _ = writeln!(
         s,
-        "\n**Caveat.** Construction-track crates are public and near-certainly in \
-         training data, so those scores measure \"produces working Rust in this \
-         harness\", not reasoning from scratch. The refactor track uses private \
-         repos and is the uncontaminated check."
+        "\n**Caveat.** Most construction-track crates are clones of published \
+         libraries and are near-certainly in training data, so those scores \
+         measure \"produces working Rust in this harness\", not reasoning from \
+         scratch. The exceptions are `arena` on the construction track and the \
+         whole refactor track, which are written for this benchmark or held in \
+         private repos — those are the uncontaminated checks."
     );
     s
 }

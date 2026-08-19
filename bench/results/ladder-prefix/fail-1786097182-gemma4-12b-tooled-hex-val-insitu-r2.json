@@ -1,0 +1,70 @@
+{
+  "model": "gemma4:12b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "hex-val",
+  "tier": 3,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 11,
+  "collateral_broken": 0,
+  "compiles": true,
+  "turns": 4,
+  "tool_calls": [
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":185}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"pattern\":\"InvalidHexCharacter\"}"
+    }
+  ],
+  "stop": "timeout",
+  "wall_seconds": 300,
+  "signature": "fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError>",
+  "note": "exact FromHexError payloads, guard ordering",
+  "attributed_failing": [
+    "doc::src/lib.rs - FromHex (line 147)",
+    "doc::src/lib.rs - decode (line 294)",
+    "doc::src/lib.rs - decode_in_slice (line 345)",
+    "doc::src/lib.rs - decode_to_slice (line 315)",
+    "src/lib.rs::test::test_decode",
+    "src/lib.rs::test::test_decode_to_slice",
+    "src/lib.rs::test::test_from_hex_array",
+    "src/lib.rs::test::test_from_hex_okay_bytes",
+    "src/lib.rs::test::test_from_hex_okay_str",
+    "src/lib.rs::test::test_from_hex_whitespace",
+    "src/lib.rs::test::test_invalid_char"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/hex: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/hex/src/lib.rs\t2026-08-07 01:48:59.971380563 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/hex/src/lib.rs\t2026-08-07 06:53:32.759816853 -0500\n@@ -192,28 +192,28 @@\n ];\n \n #[inline]\n+#[allow(unused_variables, unused_mut)]\n fn val(bytes: &[u8], idx: usize) -> Result<u8, FromHexError> {\n-    let upper = DECODE_TABLE[bytes[0] as usize];\n-    let lower = DECODE_TABLE[bytes[1] as usize];\n-    if upper == u8::MAX {\n-        return Err(FromHexError::InvalidHexCharacter {\n-            c: bytes[0] as char,\n-            index: idx,\n-        });\n-    }\n-    if lower == u8::MAX {\n-        return Err(FromHexError::InvalidHexCharacter {\n-            c: bytes[1] as char,\n-            index: idx + 1,\n-        });\n-    }\n-    // upper and lower are only 4 bits large, so of the 8 bits only the first 4 are used.\n-    // this merges the two 4 bit numbers into one 8 bit number:\n-    //\n-    // upper:  0 0 0 0 U U U U\n-    // lower:  0 0 0 0 L L L L\n-    // result: U U U U L L L L\n-    Ok((upper << 4) | lower)\n+    todo!()\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n }\n \n #[cfg(feature = \"alloc\")]\n"
+}

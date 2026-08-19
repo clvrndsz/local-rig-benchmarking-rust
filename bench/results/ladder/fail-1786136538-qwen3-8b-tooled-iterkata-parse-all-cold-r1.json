@@ -1,0 +1,62 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "cold",
+  "unit": "iterkata-parse-all",
+  "tier": 2,
+  "category": [
+    "CONTRACT"
+  ],
+  "contaminated": false,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 5,
+  "attributed_total": 6,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 4,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"parse_all\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"let mut vec = Vec::new();for line in lines.split('\\\\n').filter(|line| !line.is_empty()) {    let num: i64 = line.parse()?;    vec.push(num);}Ok(vec)\",\"function\":\"parse_all\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 173,
+  "signature": "pub fn parse_all(lines: &str) -> Result<Vec<i64>, std::num::ParseIntError>",
+  "note": "collect-Result flip; FIRST error wins and later lines are never parsed",
+  "attributed_failing": [
+    "src/lib.rs::tests::the_first_error_wins"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "diff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-parse-all/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-parse-all/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-parse-all/src/lib.rs\t2026-08-07 02:03:12.654364198 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-parse-all/src/lib.rs\t2026-08-07 16:40:57.864406555 -0500\n@@ -5,7 +5,7 @@\n /// Err(the FIRST parse error), and no line after it is even looked at.\n #[allow(unused_variables, unused_mut)]\n pub fn parse_all(lines: &str) -> Result<Vec<i64>, std::num::ParseIntError> {\n-    todo!()\n+    let mut vec = Vec::new();for line in lines.split('\\n').filter(|line| !line.is_empty()) {    let num: i64 = line.parse()?;    vec.push(num);}Ok(vec)\n }\n \n #[cfg(test)]\n"
+}

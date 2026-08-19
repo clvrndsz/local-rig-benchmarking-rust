@@ -1,0 +1,144 @@
+retry: gpt-oss:20b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/15  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  278s  finished
+[a2] 0/15  compiles=true  collateral=0  rolled back  0 edits (0 new)  seed 1904 tok  434s  finished
+
+best kept: 0/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786412423-glob-matches-from.json
+retry: gpt-oss:20b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/15  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  103s  finished
+[a2] 0/15  compiles=true  collateral=0  rolled back  0 edits (0 new)  seed 0 tok  109s  finished
+
+best kept: 0/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786413220-glob-matches-from.json
+retry: gpt-oss:20b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/15  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  345s  finished
+[a2] 0/15  compiles=true  collateral=0  rolled back  0 edits (0 new)  seed 1904 tok  455s  truncated  *** 1 TRUNCATED (peak in 17329, max out 15439) ***
+
+best kept: 0/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786413462-glob-matches-from.json
+retry: gpt-oss:20b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 118/128  compiles=true  collateral=0  KEPT (new best)  3 edits (3 new)  seed 0 tok  566s  finished
+[a2] 118/128  compiles=true  collateral=0  rolled back  0 edits (0 new)  seed 2765 tok  15s  finished
+
+best kept: 118/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786414362-heck-transform.json
+retry: gpt-oss:20b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/128  compiles=false  collateral=0  KEPT (new best)  1 edits (1 new)  seed 0 tok  463s  finished
+[a2] 0/128  compiles=false  collateral=0  rolled back  2 edits (2 new)  seed 3119 tok  583s  finished
+
+best kept: 0/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786414993-heck-transform.json
+retry: gpt-oss:20b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 104/128  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  469s  budget-fn
+[a2] 0/128  compiles=false  collateral=0  rolled back  4 edits (4 new)  seed 4748 tok  404s  budget-fn
+
+best kept: 104/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786416110-heck-transform.json
+retry: gpt-oss:20b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 15/15  compiles=true  collateral=0  KEPT (new best)  2 edits (2 new)  seed 0 tok  257s  finished
+
+SOLVED on attempt 1
+
+best kept: 15/15  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786417021-textwrap-dedent.json
+retry: gpt-oss:20b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 15/15  compiles=true  collateral=0  KEPT (new best)  3 edits (3 new)  seed 0 tok  388s  finished
+
+SOLVED on attempt 1
+
+best kept: 15/15  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786417312-textwrap-dedent.json
+retry: gpt-oss:20b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/15  compiles=false  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  393s  budget-fn
+[a2] 15/15  compiles=true  collateral=0  KEPT (new best)  1 edits (1 new)  seed 3026 tok  100s  finished
+
+SOLVED on attempt 2
+
+best kept: 15/15  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786417747-textwrap-dedent.json
+retry: gpt-oss:20b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/9  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  14s  finished
+[a2] 9/9  compiles=true  collateral=0  KEPT (new best)  1 edits (1 new)  seed 0 tok  118s  finished
+
+SOLVED on attempt 2
+
+best kept: 9/9  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786418292-rctree-append.json
+retry: gpt-oss:20b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/9  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  209s  finished
+[a2] 0/9  compiles=true  collateral=0  rolled back  2 edits (2 new)  seed 1976 tok  149s  finished
+
+best kept: 0/9  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786418445-rctree-append.json
+retry: gpt-oss:20b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 0/9  compiles=true  collateral=0  KEPT (new best)  0 edits (0 new)  seed 0 tok  46s  finished
+[a2] 0/9  compiles=true  collateral=0  rolled back  0 edits (0 new)  seed 0 tok  116s  finished
+
+best kept: 0/9  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786418838-rctree-append.json
+retry: gpt-oss:20b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 32/32  compiles=true  collateral=0  KEPT (new best)  3 edits (3 new)  seed 0 tok  336s  finished
+
+SOLVED on attempt 1
+
+best kept: 32/32  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786419019-semver-numeric-identifier.json
+retry: gpt-oss:20b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 32/32  compiles=true  collateral=0  KEPT (new best)  1 edits (1 new)  seed 0 tok  171s  finished
+
+SOLVED on attempt 1
+
+best kept: 32/32  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786419376-semver-numeric-identifier.json
+retry: gpt-oss:20b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: gpt-oss:20b: window 32768 - reserve 10950 (measured) - growth 6000 = seed budget 15818, digest budget 12000
+[a1] 32/32  compiles=true  collateral=0  KEPT (new best)  5 edits (5 new)  seed 0 tok  285s  budget-fn
+
+SOLVED on attempt 1
+
+best kept: 32/32  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786419566-semver-numeric-identifier.json

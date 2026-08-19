@@ -1,0 +1,33 @@
+{
+  "model": "gemma4:26b-a4b-it-qat",
+  "unit": "ordered-float-notnan-new",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 28,
+      "total": 28,
+      "collateral": 0,
+      "failing": [],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": true,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 614,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    }
+  ],
+  "best": {
+    "passed": 28,
+    "total": 28,
+    "collateral": [],
+    "failing": [],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": true
+  }
+}

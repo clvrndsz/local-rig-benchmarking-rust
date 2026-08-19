@@ -1,0 +1,139 @@
+retry: qwen3-coder:30b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 7/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  402s  budget-fn
+[a2] 9/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 8266 tok  376s  budget-fn
+
+best kept: 9/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786419873-glob-matches-from.json
+retry: qwen3-coder:30b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 7/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  239s  budget-fn
+[a2] 0/15  compiles=false  collateral=0  rolled back  4 edits (4 new)  seed 7385 tok  263s  budget-fn
+
+best kept: 7/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786420697-glob-matches-from.json
+retry: qwen3-coder:30b / glob-matches-from / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: glob   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 0/15  compiles=false  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  365s  budget-fn
+[a2] 12/15  compiles=true  collateral=0  KEPT (new best)  5 edits (5 new)  seed 8215 tok  900s  timeout
+
+best kept: 12/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786421227-glob-matches-from.json
+retry: qwen3-coder:30b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 0/128  compiles=false  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  161s  budget-fn
+[a2] 0/128  compiles=false  collateral=0  rolled back  4 edits (4 new)  seed 6225 tok  189s  budget-fn
+
+best kept: 0/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786422523-heck-transform.json
+retry: qwen3-coder:30b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 0/128  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  155s  budget-fn
+[a2] 69/128  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 5693 tok  169s  budget-fn
+
+best kept: 69/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786422885-heck-transform.json
+retry: qwen3-coder:30b / heck-transform / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: heck   attributed tests: 128
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 10/128  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  120s  budget-fn
+[a2] 43/128  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 4833 tok  185s  budget-fn
+
+best kept: 43/128  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786423232-heck-transform.json
+retry: qwen3-coder:30b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 7/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  155s  budget-fn
+[a2] 7/15  compiles=true  collateral=0  rolled back  4 edits (4 new)  seed 4012 tok  199s  budget-fn
+
+best kept: 7/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786423563-textwrap-dedent.json
+retry: qwen3-coder:30b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 1/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  137s  budget-fn
+[a2] 7/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 4192 tok  215s  budget-fn
+
+best kept: 7/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786423972-textwrap-dedent.json
+retry: qwen3-coder:30b / textwrap-dedent / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: textwrap   attributed tests: 15
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 8/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  175s  budget-fn
+[a2] 10/15  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 4096 tok  299s  budget-fn
+
+best kept: 10/15  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786424373-textwrap-dedent.json
+retry: qwen3-coder:30b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 9/9  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  179s  budget-fn
+
+SOLVED on attempt 1
+
+best kept: 9/9  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786424903-rctree-append.json
+retry: qwen3-coder:30b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 9/9  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  146s  budget-fn
+
+SOLVED on attempt 1
+
+best kept: 9/9  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786425094-rctree-append.json
+retry: qwen3-coder:30b / rctree-append / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: rctree   attributed tests: 9
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 0/9  compiles=false  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  171s  budget-fn
+[a2] 0/9  compiles=false  collateral=0  rolled back  4 edits (4 new)  seed 7834 tok  233s  budget-fn
+
+best kept: 0/9  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786425253-rctree-append.json
+retry: qwen3-coder:30b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 0/32  compiles=false  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  124s  budget-fn
+[a2] 29/32  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 3708 tok  263s  budget-fn
+
+best kept: 29/32  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786425670-semver-numeric-identifier.json
+retry: qwen3-coder:30b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 27/32  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  171s  budget-fn
+[a2] 29/32  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 4068 tok  263s  budget-fn
+
+best kept: 29/32  solved=false
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786426080-semver-numeric-identifier.json
+retry: qwen3-coder:30b / semver-numeric-identifier / up to 2 attempts
+guards: 4 edits/function, 15/attempt, halt after 4 identical gate results, wedge 300s, wall 900s
+crate: semver   attributed tests: 32
+budget: qwen3-coder:30b: window 32768 - reserve 1004 (measured) - growth 6000 = seed budget 25764, digest budget 12000
+[a1] 29/32  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 0 tok  128s  budget-fn
+[a2] 32/32  compiles=true  collateral=0  KEPT (new best)  4 edits (4 new)  seed 2849 tok  305s  budget-fn
+
+SOLVED on attempt 2
+
+best kept: 32/32  solved=true
+results: /home/clive/Documents/Projects/rust-gate/bench/results/retry/1786426542-semver-numeric-identifier.json

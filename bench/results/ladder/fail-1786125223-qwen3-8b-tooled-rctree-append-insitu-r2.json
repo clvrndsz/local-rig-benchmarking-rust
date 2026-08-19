@@ -1,0 +1,106 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "rctree-append",
+  "tier": 5,
+  "category": [
+    "OWN"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 9,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"append\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let mut cell = self.0.borrow_mut();\\nlet last = cell.children.last_mut().or_else(|_| cell.parent);\\n\\nif let Some(last) = last {\\n    last.next = Some(new_child);\\n    new_child.prev = Some(last.clone());\\n}\\n\\ncell.children.push(new_child);\",\"function\":\"append\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "outline",
+      "arg": "{\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let mut data = self.0.borrow_mut();\\n\\n// Get the current node's WeakLink\\ncurrent_weak = self.0.downgrade();\\n\\n// Find the last child\\nif let Some(last_weak) = data.last_child {\\n    let last = last_weak.upgrade().unwrap();\\n    let mut last_data = last.borrow_mut();\\n\\n    // Update last child's next_sibling to new_child\\n    last_data.next_sibling = Some(new_child.0);\\n\\n    // Set new_child's previous_sibling to last child\\n    let new_child_data = new_child.0.borrow_mut();\\n    new_child_data.previous_sibling = Some(last_weak);\\n}\\n\\n// Set new_child's parent to current node's W"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let mut data = self.0.borrow_mut();\\n\\n// Get the current node's WeakLink\\nlet current_weak = Rc::downgrade(&self.0);\\n\\n// Find the last child\\nif let Some(last_weak) = data.last_child {\\n    let last = last_weak.upgrade().unwrap();\\n    let mut last_data = last.borrow_mut();\\n\\n    // Update last child's next_sibling to new_child\\n    last_data.next_sibling = Some(new_child.0);\\n\\n    // Set new_child's previous_sibling to last child\\n    let new_child_data = new_child.0.borrow_mut();\\n    new_child_data.previous_sibling = Some(last_weak);\\n}\\n\\n// Set new_child's parent to current "
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let mut data = self.0.borrow_mut();\\n\\n// Get the current node's WeakLink\\nlet current_weak = Rc::downgrade(&self.0);\\n\\n// Find the last child\\nif let Some(last_weak) = &data.last_child {\\n    let last = last_weak.upgrade().unwrap();\\n    let mut last_data = last.borrow_mut();\\n\\n    // Update last child's next_sibling to new_child\\n    last_data.next_sibling = Some(new_child.0);\\n\\n    // Set new_child's previous_sibling to last child\\n    let new_child_data = new_child.0.borrow_mut();\\n    new_child_data.previous_sibling = Some(last_weak.clone());\\n}\\n\\n// Set new_child's parent to"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"let mut data = self.0.borrow_mut();\\n\\n// Get the current node's WeakLink\\nlet current_weak = Rc::downgrade(&self.0);\\n\\n// Find the last child\\nif let Some(last_weak) = &data.last_child {\\n    let last = last_weak.upgrade().unwrap();\\n    let mut last_data = last.borrow_mut();\\n\\n    // Update last child's next_sibling to new_child\\n    last_data.next_sibling = Some(new_child.0);\\n\\n    // Set new_child's previous_sibling to last child\\n    let mut new_child_data = new_child.0.borrow_mut();\\n    new_child_data.previous_sibling = Some(last_weak.clone());\\n}\\n\\n// Set new_child's paren"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 326,
+  "signature": "pub fn append(&self, new_child: Node<T>)",
+  "note": "Rc/Weak/RefCell borrow-scope surgery",
+  "attributed_failing": [
+    "tests/tests.rs::children_1",
+    "tests/tests.rs::children_2",
+    "tests/tests.rs::drop_keeps_strong_refs",
+    "tests/tests.rs::it_works",
+    "tests/tests.rs::make_copy_1",
+    "tests/tests.rs::make_deep_copy_1",
+    "tests/tests.rs::stack_overflow",
+    "tests/tests.rs::traverse_1",
+    "tests/tests.rs::traverse_2"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0609"
+    },
+    {
+      "tool": "outline",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0425"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0507"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0382"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0382"
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/rctree: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/rctree/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/rctree/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/rctree/src/lib.rs\t2026-08-07 01:49:16.819519433 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/rctree/src/lib.rs\t2026-08-07 15:52:51.603798395 -0500\n@@ -266,35 +266,38 @@\n     /// # Panics\n     ///\n     /// Panics if the node, the new child, or one of their adjoining nodes is currently borrowed.\n+    #[allow(unused_variables, unused_mut)]\n     pub fn append(&self, new_child: Node<T>) {\n-        assert!(*self != new_child, \"a node cannot be appended to itself\");\n+    let mut data = self.0.borrow_mut();\n \n-        let mut self_borrow = self.0.borrow_mut();\n-        let mut last_child_opt = None;\n-        {\n-            let mut new_child_borrow = new_child.0.borrow_mut();\n-            new_child_borrow.detach();\n-            new_child_borrow.parent = Some(Rc::downgrade(&self.0));\n-            if let Some(last_child_weak) = self_borrow.last_child.take() {\n-                if let Some(last_child_strong) = last_child_weak.upgrade() {\n-                    new_child_borrow.previous_sibling = Some(last_child_weak);\n-                    last_child_opt = Some(last_child_strong);\n-                }\n-            }\n-            self_borrow.last_child = Some(Rc::downgrade(&new_child.0));\n-        }\n-\n-        if let Some(last_child_strong) = last_child_opt {\n-            let mut last_child_borrow = last_child_strong.borrow_mut();\n-            debug_assert!(last_child_borrow.next_sibling.is_none());\n-            last_child_borrow.next_sibling = Some(new_child.0);\n-        } else {\n-            // No last child\n-            debug_assert!(self_borrow.first_child.is_none());\n-            self_borrow.first_child = Some(new_child.0);\n-        }\n+    // Get the current node's WeakLink\n+    let current_weak = Rc::downgrade(&self.0);\n+\n+    // Find the last child\n+    if let Some(last_weak) = &data.last_child {\n+    let last = last_weak.upgrade().unwrap();\n+    let mut last_data = last.borrow_mut();\n+\n+    // Update last child's next_sibling to new_child\n+    last_data.next_sibling = Some(new_child.0);\n+\n+    // Set new_child's previous_sibling to last child\n+    let mut new_child_data = new_child.0.borrow_mut();\n+    new_child_data.previous_sibling = Some(last_weak.clone());\n     }\n \n+    // Set new_child's parent to current node's WeakLink\n+    let mut new_child_data = new_child.0.borrow_mut();\n+    new_child_data.parent = Some(current_weak);\n+\n+    // Update the current node's last_child to new_child\n+    data.last_child = Some(Rc::downgrade(&new_child.0));\n+\n+    // Set new_child's next_sibling to None (it's the last child)\n+    let mut new_child_data = new_child.0.borrow_mut();\n+    new_child_data.next_sibling = None;\n+}\n+\n     /// Prepends a new child to this node, before existing children.\n     ///\n     /// # Panics\n"
+}

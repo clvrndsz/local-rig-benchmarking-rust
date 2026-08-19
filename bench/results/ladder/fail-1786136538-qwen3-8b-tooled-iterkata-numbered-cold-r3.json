@@ -1,0 +1,101 @@
+{
+  "model": "qwen3:8b",
+  "arm": "tooled",
+  "mode": "cold",
+  "unit": "iterkata-numbered",
+  "tier": 2,
+  "category": [
+    "API"
+  ],
+  "contaminated": false,
+  "rep": 3,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 4,
+  "collateral_broken": 0,
+  "compiles": false,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 8,
+  "tool_calls": [
+    {
+      "tool": "contract",
+      "arg": "{\"function\":\"numbered\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.lines().enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).trim_end_with(|c| c == '\\\\n').to_string() + line).collect()\",\"function\":\"numbered\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"body\":\"s.lines().enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1).to_string() + line).collect()\",\"function\":\"numbered\"}"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"s.lines().enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1, line)).collect()\",\"function\":\"numbered\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"numbered\",\"path\":\"src/lib.rs\",\"body\":\"s.lines().enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1, line)).collect()\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"function\":\"numbered\",\"path\":\"src/lib.rs\",\"body\":\"s.lines().enumerate().map(|(i, line)| format!(\\\"{}: \\\", i + 1, line)).collect()\"}"
+    }
+  ],
+  "stop": "budget",
+  "wall_seconds": 82,
+  "signature": "pub fn numbered(s: &str) -> Vec<String>",
+  "note": "enumerate counts from zero, output is 1-based",
+  "attributed_failing": [
+    "src/lib.rs::tests::blank_lines_are_still_lines",
+    "src/lib.rs::tests::empty_input_gives_empty_vec",
+    "src/lib.rs::tests::numbers_are_one_based",
+    "src/lib.rs::tests::single_line"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0599"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "diff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-numbered/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-numbered/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/cold/iterkata-numbered/src/lib.rs\t2026-08-07 02:03:10.498342566 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/cold/iterkata-numbered/src/lib.rs\t2026-08-07 16:30:56.141575947 -0500\n@@ -3,9 +3,7 @@\n /// Number every line, output 1-based: \"1: <line>\", \"2: <line>\", ...\n #[allow(unused_variables, unused_mut)]\n pub fn numbered(s: &str) -> Vec<String> {\n-    todo!()\n-\n-\n+    s.lines().enumerate().map(|(i, line)| format!(\"{}: \", i + 1, line)).collect()\n }\n \n /// Uppercase every char and collect the result into one String.\n"
+}

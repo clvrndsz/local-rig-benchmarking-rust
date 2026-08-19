@@ -1,0 +1,188 @@
+{
+  "model": "qwen3-coder:30b",
+  "unit": "semver-numeric-identifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "budget-fn",
+      "wall": 30,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 0
+    },
+    {
+      "attempt": 2,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 52,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 1737
+    },
+    {
+      "attempt": 3,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 46,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 2558
+    },
+    {
+      "attempt": 4,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 76,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 3407
+    },
+    {
+      "attempt": 5,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 96,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 4148
+    },
+    {
+      "attempt": 6,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 60,
+      "edits": 1,
+      "newBodies": 0,
+      "digestTokens": 4985
+    },
+    {
+      "attempt": 7,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "budget-fn",
+      "wall": 40,
+      "edits": 1,
+      "newBodies": 1,
+      "digestTokens": 5561
+    },
+    {
+      "attempt": 8,
+      "passed": 29,
+      "total": 32,
+      "collateral": 0,
+      "failing": [
+        "tests/test_version.rs::test_parse",
+        "tests/test_version_req.rs::test_multiple",
+        "tests/test_version_req.rs::test_parse"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": false,
+      "stop": "finished",
+      "wall": 48,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 6494
+    }
+  ],
+  "best": {
+    "passed": 29,
+    "total": 32,
+    "collateral": [],
+    "failing": [
+      "tests/test_version.rs::test_parse",
+      "tests/test_version_req.rs::test_multiple",
+      "tests/test_version_req.rs::test_parse"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

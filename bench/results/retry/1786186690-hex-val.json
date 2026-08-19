@@ -1,0 +1,57 @@
+{
+  "model": "devstral:24b",
+  "unit": "hex-val",
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": 0,
+      "total": 11,
+      "collateral": 0,
+      "failing": [
+        "doc::src/lib.rs - FromHex (line 147)",
+        "doc::src/lib.rs - decode (line 294)",
+        "doc::src/lib.rs - decode_in_slice (line 345)",
+        "doc::src/lib.rs - decode_to_slice (line 315)",
+        "src/lib.rs::test::test_decode",
+        "src/lib.rs::test::test_decode_to_slice",
+        "src/lib.rs::test::test_from_hex_array",
+        "src/lib.rs::test::test_from_hex_okay_bytes",
+        "src/lib.rs::test::test_from_hex_okay_str",
+        "src/lib.rs::test::test_from_hex_whitespace",
+        "src/lib.rs::test::test_invalid_char"
+      ],
+      "compiles": true,
+      "tampered": false,
+      "tamperDetail": null,
+      "solved": false,
+      "kept": true,
+      "stop": "finished",
+      "wall": 42,
+      "edits": 0,
+      "newBodies": 0,
+      "digestTokens": 0
+    }
+  ],
+  "best": {
+    "passed": 0,
+    "total": 11,
+    "collateral": [],
+    "failing": [
+      "doc::src/lib.rs - FromHex (line 147)",
+      "doc::src/lib.rs - decode (line 294)",
+      "doc::src/lib.rs - decode_in_slice (line 345)",
+      "doc::src/lib.rs - decode_to_slice (line 315)",
+      "src/lib.rs::test::test_decode",
+      "src/lib.rs::test::test_decode_to_slice",
+      "src/lib.rs::test::test_from_hex_array",
+      "src/lib.rs::test::test_from_hex_okay_bytes",
+      "src/lib.rs::test::test_from_hex_okay_str",
+      "src/lib.rs::test::test_from_hex_whitespace",
+      "src/lib.rs::test::test_invalid_char"
+    ],
+    "compiles": true,
+    "tampered": false,
+    "tamperDetail": null,
+    "solved": false
+  }
+}

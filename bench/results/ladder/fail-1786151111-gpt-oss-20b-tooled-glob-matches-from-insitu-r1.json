@@ -1,0 +1,292 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "glob-matches-from",
+  "tier": 4,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": true,
+  "rep": 1,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 0,
+  "attributed_total": 15,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 28,
+  "tool_calls": [
+    {
+      "tool": "ls",
+      "arg": "{\"path\":\"\",\"limit\":200}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"limit\":200,\"path\":\"src\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"path\":\"src/lib.rs\",\"start\":700,\"end\":900}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"limit\":50,\"path\":\"src\",\"pattern\":\"MatchResult\"}"
+    },
+    {
+      "tool": "search?",
+      "arg": "{\"path\":\"src/lib.rs\",\"pattern\":\"MatchResult\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"MatchResult\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":100,\"path\":\"src/lib.rs\",\"start\":0}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":200,\"path\":\"src/lib.rs\",\"start\":150}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"path\":\"src/lib.rs\",\"pattern\":\"enum MatchResult\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":620,\"path\":\"src/lib.rs\",\"start\":590}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"matches_from\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":700,\"path\":\"src/lib.rs\",\"start\":600}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"enum PatternToken\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":800,\"path\":\"src/lib.rs\",\"start\":780}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"Match\"}"
+    },
+    {
+      "tool": "grep",
+      "arg": "{\"path\":\"src/lib.rs\",\"pattern\":\"AnyRecursive\"}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"path\":\"tests\",\"limit\":200}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":400,\"path\":\"tests/glob-std.rs\",\"start\":1}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"regex\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"start\":1,\"end\":200,\"path\":\"Cargo.toml\"}"
+    },
+    {
+      "tool": "rust_read",
+      "arg": "{\"end\":400,\"path\":\"src/lib.rs\",\"start\":440}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"MatchOptions\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"struct MatchOptions\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"case_sensitive\"}"
+    },
+    {
+      "tool": "find",
+      "arg": "{\"limit\":100,\"path\":\"src\",\"pattern\":\"MatchOptions\"}"
+    },
+    {
+      "tool": "search",
+      "arg": "{\"path\":\"src/lib.rs\",\"query\":\"pub struct MatchOptions\"}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"limit\":200,\"path\":\"src\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 79,
+  "signature": "fn matches_from( &self, mut follows_separator: bool, mut file: std::str::Chars, i: usize, options: MatchOptions, ) -> MatchResult",
+  "note": "** backtracking",
+  "attributed_failing": [
+    "doc::src/lib.rs - Pattern::matches (line 763)",
+    "src/lib.rs::test::test_absolute_pattern",
+    "src/lib.rs::test::test_lots_of_files",
+    "src/lib.rs::test::test_matches_path",
+    "src/lib.rs::test::test_pattern_escape",
+    "src/lib.rs::test::test_pattern_from_str",
+    "src/lib.rs::test::test_pattern_matches",
+    "src/lib.rs::test::test_pattern_matches_case_insensitive",
+    "src/lib.rs::test::test_pattern_matches_case_insensitive_range",
+    "src/lib.rs::test::test_pattern_matches_require_literal_leading_dot",
+    "src/lib.rs::test::test_pattern_matches_require_literal_separator",
+    "src/lib.rs::test::test_range_pattern",
+    "src/lib.rs::test::test_recursive_wildcards",
+    "src/lib.rs::test::test_wildcards",
+    "tests/glob-std.rs::main"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search?",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "grep",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "find",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "search",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/glob: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/glob/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/glob/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/glob/src/lib.rs\t2026-08-07 01:49:12.686485253 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/glob/src/lib.rs\t2026-08-07 23:41:38.908601804 -0500\n@@ -797,6 +797,7 @@\n         &self.original\n     }\n \n+    #[allow(unused_variables, unused_mut)]\n     fn matches_from(\n         &self,\n         mut follows_separator: bool,\n@@ -804,82 +805,81 @@\n         i: usize,\n         options: MatchOptions,\n     ) -> MatchResult {\n-        for (ti, token) in self.tokens[i..].iter().enumerate() {\n-            match *token {\n-                AnySequence | AnyRecursiveSequence => {\n-                    // ** must be at the start.\n-                    debug_assert!(match *token {\n-                        AnyRecursiveSequence => follows_separator,\n-                        _ => true,\n-                    });\n-\n-                    // Empty match\n-                    match self.matches_from(follows_separator, file.clone(), i + ti + 1, options) {\n-                        SubPatternDoesntMatch => (), // keep trying\n-                        m => return m,\n-                    };\n-\n-                    while let Some(c) = file.next() {\n-                        if follows_separator && options.require_literal_leading_dot && c == '.' {\n-                            return SubPatternDoesntMatch;\n-                        }\n-                        follows_separator = path::is_separator(c);\n-                        match *token {\n-                            AnyRecursiveSequence if !follows_separator => continue,\n-                            AnySequence\n-                                if options.require_literal_separator && follows_separator =>\n-                            {\n-                                return SubPatternDoesntMatch\n-                            }\n-                            _ => (),\n-                        }\n-                        match self.matches_from(\n-                            follows_separator,\n-                            file.clone(),\n-                            i + ti + 1,\n-                            options,\n-                        ) {\n-                            SubPatternDoesntMatch => (), // keep trying\n-                            m => return m,\n-                        }\n-                    }\n-                }\n-                _ => {\n-                    let c = match file.next() {\n-                        Some(c) => c,\n-                        None => return EntirePatternDoesntMatch,\n-                    };\n-\n-                    let is_sep = path::is_separator(c);\n-\n-                    if !match *token {\n-                        AnyChar | AnyWithin(..) | AnyExcept(..)\n-                            if (options.require_literal_separator && is_sep)\n-                                || (follows_separator\n-                                    && options.require_literal_leading_dot\n-                                    && c == '.') =>\n-                        {\n-                            false\n-                        }\n-                        AnyChar => true,\n-                        AnyWithin(ref specifiers) => in_char_specifiers(specifiers, c, options),\n-                        AnyExcept(ref specifiers) => !in_char_specifiers(specifiers, c, options),\n-                        Char(c2) => chars_eq(c, c2, options.case_sensitive),\n-                        AnySequence | AnyRecursiveSequence => unreachable!(),\n-                    } {\n-                        return SubPatternDoesntMatch;\n-                    }\n-                    follows_separator = is_sep;\n-                }\n-            }\n-        }\n-\n-        // Iter is fused.\n-        if file.next().is_none() {\n-            Match\n-        } else {\n-            SubPatternDoesntMatch\n-        }\n+        todo!()\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n+\n     }\n }\n \n"
+}

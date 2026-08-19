@@ -1,0 +1,229 @@
+{
+  "model": "gpt-oss:20b",
+  "arm": "tooled",
+  "mode": "insitu",
+  "unit": "heck-transform",
+  "tier": 4,
+  "category": [
+    "ALG"
+  ],
+  "contaminated": true,
+  "rep": 2,
+  "valid": true,
+  "invalid_reason": null,
+  "solved": false,
+  "attributed_passed": 122,
+  "attributed_total": 128,
+  "collateral_broken": 0,
+  "compiles": true,
+  "tests_tampered": false,
+  "tamper_detail": null,
+  "turns": 22,
+  "tool_calls": [
+    {
+      "tool": "ls",
+      "arg": "{\"path\":\"\",\"limit\":100}"
+    },
+    {
+      "tool": "ls",
+      "arg": "{\"limit\":100,\"path\":\"src\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"src/lib.rs\",\"line_start\":1,\"line_end\":400}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"path\":\"src/snake.rs\",\"line_start\":1,\"line_end\":200}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/kebab.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_start\":1,\"line_end\":200,\"path\":\"src/upper_camel.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/lower_camel.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/shouty_snake.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/shouty_kebab.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/train.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":200,\"line_start\":1,\"path\":\"src/title.rs\"}"
+    },
+    {
+      "tool": "contract",
+      "arg": "{\"function\":\"transform\",\"in_impl\":\"\",\"path\":\"src/lib.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"path\":\"src/lib.rs\",\"function\":\"transform\",\"body\":\"    let mut ranges: Vec<(usize, usize)> = Vec::new();\\n    let mut word_start_opt: Option<usize> = None;\\n    let mut chars = s.char_indices().peekable();\\n\\n    while let Some((pos, c)) = chars.next() {\\n        if !c.is_alphanumeric() {\\n            // Close current word if any.\\n            if let Some(start) = word_start_opt {\\n                if start < pos {\\n                    ranges.push((start, pos));\\n                }\\n                word_start_opt = None;\\n            }\\n            // Skip: stay outside a word until next alphan"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    let mut ranges: alloc::vec::Vec<(usize, usize)> = alloc::vec::Vec::new();\\n    let mut word_start_opt: Option<usize> = None;\\n    let mut chars = s.char_indices().peekable();\\n\\n    while let Some((pos, c)) = chars.next() {\\n        if !c.is_alphanumeric() {\\n            // Close current word if any.\\n            if let Some(start) = word_start_opt {\\n                if start < pos {\\n                    ranges.push((start, pos));\\n                }\\n                word_start_opt = None;\\n            }\\n            // Skip: stay outside a word until next alphanumeric.\\n        } "
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    let mut ranges: alloc::vec::Vec<(usize, usize)> = alloc::vec::Vec::new();\\n    let mut start_opt: Option<usize> = None;\\n    let mut prev_opt: Option<char> = None;\\n    let mut chars = s.char_indices().peekable();\\n\\n    while let Some((pos, c)) = chars.next() {\\n        if !c.is_alphanumeric() {\\n            // Close current word on non-alnum.\\n            if let Some(start) = start_opt {\\n                if start < pos {\\n                    ranges.push((start, pos));\\n                }\\n                start_opt = None;\\n            }\\n        } else {\\n            // We are in"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_end\":120,\"line_start\":80,\"path\":\"src/ snake.rs\"}"
+    },
+    {
+      "tool": "read",
+      "arg": "{\"line_start\":70,\"line_end\":110,\"path\":\"src/snake.rs\"}"
+    },
+    {
+      "tool": "fill_fn",
+      "arg": "{\"body\":\"    let mut ranges: alloc::vec::Vec<(usize, usize)> = alloc::vec::Vec::new();\\n    let mut start_opt: Option<usize> = None;\\n    let mut prev_opt: Option<char> = None;\\n    let mut chars = s.char_indices().peekable();\\n\\n    while let Some((pos, c)) = chars.next() {\\n        if !c.is_alphanumeric() {\\n            // Close current word on non‑alnum.\\n            if let Some(start) = start_opt {\\n                if start < pos {\\n                    ranges.push((start, pos));\\n                }\\n                start_opt = None;\\n            }\\n        } else {\\n            // We are in"
+    },
+    {
+      "tool": "rust_gate",
+      "arg": "{\"tier\":\"full\"}"
+    }
+  ],
+  "stop": "finished",
+  "wall_seconds": 685,
+  "signature": "fn transform<F, G>( s: &str, mut with_word: F, mut boundary: G, f: &mut fmt::Formatter, ) -> fmt::Result where F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result, G: FnMut(&mut fmt::Formatter) -> fmt::Result,",
+  "note": "state-machine boss; 128 tests hang off it",
+  "attributed_failing": [
+    "src/lib.rs::snake::tests::test12",
+    "src/lib.rs::snake::tests::test20",
+    "src/lib.rs::snake::tests::test22",
+    "src/lib.rs::train::tests::test12",
+    "src/lib.rs::train::tests::test20",
+    "src/lib.rs::train::tests::test22"
+  ],
+  "collateral_names": [],
+  "error_trajectory": [
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "ls",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "contract",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": "E0425"
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": true,
+      "first": null
+    },
+    {
+      "tool": "read",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "fill_fn",
+      "isError": false,
+      "first": null
+    },
+    {
+      "tool": "rust_gate",
+      "isError": false,
+      "first": null
+    }
+  ],
+  "diff": "Only in /home/clive/Documents/Projects/rust-katas/bench-units/heck: .git\ndiff -ru '--exclude=target' /home/clive/Documents/Projects/rust-katas/bench-units/heck/src/lib.rs /home/clive/Documents/Projects/rust-katas/bench-work/heck/src/lib.rs\n--- /home/clive/Documents/Projects/rust-katas/bench-units/heck/src/lib.rs\t2026-08-07 01:49:09.316457438 -0500\n+++ /home/clive/Documents/Projects/rust-katas/bench-work/heck/src/lib.rs\t2026-08-07 23:28:26.126861968 -0500\n@@ -66,6 +66,7 @@\n \n use core::fmt;\n \n+#[allow(unused_variables, unused_mut)]\n fn transform<F, G>(\n     s: &str,\n     mut with_word: F,\n@@ -76,83 +77,63 @@\n     F: FnMut(&str, &mut fmt::Formatter) -> fmt::Result,\n     G: FnMut(&mut fmt::Formatter) -> fmt::Result,\n {\n-    /// Tracks the current 'mode' of the transformation algorithm as it scans\n-    /// the input string.\n-    ///\n-    /// The mode is a tri-state which tracks the case of the last cased\n-    /// character of the current word. If there is no cased character\n-    /// (either lowercase or uppercase) since the previous word boundary,\n-    /// than the mode is `Boundary`. If the last cased character is lowercase,\n-    /// then the mode is `Lowercase`. Othertherwise, the mode is\n-    /// `Uppercase`.\n-    #[derive(Clone, Copy, PartialEq)]\n-    enum WordMode {\n-        /// There have been no lowercase or uppercase characters in the current\n-        /// word.\n-        Boundary,\n-        /// The previous cased character in the current word is lowercase.\n-        Lowercase,\n-        /// The previous cased character in the current word is uppercase.\n-        Uppercase,\n-    }\n-\n-    let mut first_word = true;\n-\n-    for word in s.split(|c: char| !c.is_alphanumeric()) {\n-        let mut char_indices = word.char_indices().peekable();\n-        let mut init = 0;\n-        let mut mode = WordMode::Boundary;\n-\n-        while let Some((i, c)) = char_indices.next() {\n-            if let Some(&(next_i, next)) = char_indices.peek() {\n-                // The mode including the current character, assuming the\n-                // current character does not result in a word boundary.\n-                let next_mode = if c.is_lowercase() {\n-                    WordMode::Lowercase\n-                } else if c.is_uppercase() {\n-                    WordMode::Uppercase\n-                } else {\n-                    mode\n-                };\n-\n-                // Word boundary after if current is not uppercase and next\n-                // is uppercase\n-                if next_mode == WordMode::Lowercase && next.is_uppercase() {\n-                    if !first_word {\n-                        boundary(f)?;\n-                    }\n-                    with_word(&word[init..next_i], f)?;\n-                    first_word = false;\n-                    init = next_i;\n-                    mode = WordMode::Boundary;\n-\n-                // Otherwise if current and previous are uppercase and next\n-                // is lowercase, word boundary before\n-                } else if mode == WordMode::Uppercase && c.is_uppercase() && next.is_lowercase() {\n-                    if !first_word {\n-                        boundary(f)?;\n-                    } else {\n-                        first_word = false;\n+    let mut ranges: alloc::vec::Vec<(usize, usize)> = alloc::vec::Vec::new();\n+    let mut start_opt: Option<usize> = None;\n+    let mut prev_opt: Option<char> = None;\n+    let mut chars = s.char_indices().peekable();\n+\n+    while let Some((pos, c)) = chars.next() {\n+        if !c.is_alphanumeric() {\n+            // Close current word on non‑alnum.\n+            if let Some(start) = start_opt {\n+                if start < pos {\n+                    ranges.push((start, pos));\n+                }\n+                start_opt = None;\n+            }\n+        } else {\n+            // We are in an alphanumeric sequence.\n+            if start_opt.is_none() {\n+                start_opt = Some(pos);\n+            } else if c.is_uppercase() {\n+                let mut split_before = false;\n+                if let Some((_, next_c)) = chars.peek() {\n+                    if next_c.is_lowercase() {\n+                        // Rule 1: boundary before this uppercase.\n+                        split_before = true;\n+                    } else if prev_opt.map_or(false, |p| !p.is_uppercase()) {\n+                        // Upper‑letter following a non‑uppercase (digit or lowercase).\n+                        split_before = true;\n                     }\n-                    with_word(&word[init..i], f)?;\n-                    init = i;\n-                    mode = WordMode::Boundary;\n-\n-                // Otherwise no word boundary, just update the mode\n-                } else {\n-                    mode = next_mode;\n                 }\n-            } else {\n-                // Collect trailing characters as a word\n-                if !first_word {\n-                    boundary(f)?;\n-                } else {\n-                    first_word = false;\n+\n+                if split_before {\n+                    let start = start_opt.unwrap();\n+                    if start < pos {\n+                        ranges.push((start, pos));\n+                    }\n+                    start_opt = Some(pos);\n                 }\n-                with_word(&word[init..], f)?;\n-                break;\n             }\n         }\n+\n+        // Update previous character for next iteration.\n+        prev_opt = Some(c);\n+    }\n+\n+    // Final word after loop.\n+    if let Some(start) = start_opt {\n+        if start < s.len() {\n+            ranges.push((start, s.len()));\n+        }\n+    }\n+\n+    // Emit words and boundaries.\n+    for (i, (start, end)) in ranges.iter().enumerate() {\n+        with_word(&s[*start..*end], f)?;\n+        if i + 1 < ranges.len() {\n+            boundary(f)?;\n+        }\n     }\n \n     Ok(())\n"
+}

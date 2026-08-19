@@ -189,10 +189,20 @@ export async function compactTranscript(path) {
  *  - count only edits that APPLIED; the success text is echoed in
  *    tool_execution_update, turn_end and agent_end too, overcounting 5x
  *  - SIGKILL the process GROUP (`-child.pid`), not the child
+ *
+ * `stats` is filled in as the session streams: `lengthStops`, `peakInput`,
+ * `maxOutput`. Added 2026-08-10, because nothing in the live path read
+ * `stopReason` at all — only `ladder.mjs` looked, and only for "error". A
+ * session truncated at the context window therefore resolved as "finished" and
+ * was recorded as an attempt that simply made no edit, which is
+ * indistinguishable in the results from a model that read the crate and chose
+ * not to act. That is the `all gates passed` defect once more: the harness
+ * asserting something about the model that is really about itself.
  */
 export function runGuardedPi({
   dir, prompt, transcript, model, provider = "desktop", tools,
   timeoutSecs = 900, maxEdits = 5, cellEdits = 15, stuck = 4, wedge = 300,
+  stats = {},
 }) {
   return new Promise((resolveRun) => {
     const out = createWriteStream(transcript);
@@ -238,6 +248,19 @@ export function runGuardedPi({
           const lines = pending.split("\n");
           pending = lines.pop() ?? "";
           for (const line of lines) {
+            if (line.startsWith('{"type":"message_end"')) {
+              // Matched against the usage object specifically: `cost` carries
+              // its own `input`/`output` keys further along the same line.
+              // Regex rather than JSON.parse because these lines carry the whole
+              // message and this runs every 2s.
+              if (line.includes('"stopReason":"length"')) stats.lengthStops = (stats.lengthStops ?? 0) + 1;
+              const u = /"usage":\{"input":(\d+),"output":(\d+)/.exec(line);
+              if (u) {
+                if (+u[1] > (stats.peakInput ?? 0)) stats.peakInput = +u[1];
+                if (+u[2] > (stats.maxOutput ?? 0)) stats.maxOutput = +u[2];
+              }
+              continue;
+            }
             if (!line.startsWith('{"type":"tool_execution_end"')) continue;
             // Only tools carrying a gate result say anything about progress. A
             // run of rust_read calls on different spans is exploration.
@@ -273,7 +296,29 @@ export function runGuardedPi({
       if (done) return;
       done = true;
       clearInterval(poll);
-      resolveRun(code === 124 ? "timeout" : "finished");
+      // The tail of the transcript may not have been polled yet. Read ONLY the
+      // unpolled remainder, capped — never the whole file. An uncompacted
+      // transcript is not small: `message_update` carries the whole message so
+      // far, so one long generation reached 421 MB mid-run on 2026-08-10, and
+      // slurping that as a string on a 15 GB box with a 20B model resident is
+      // how a measurement run turns into an OOM. Everything before `lastLen`
+      // was already counted by the poll.
+      try {
+        const size = statSync(transcript).size;
+        const from = Math.max(lastLen, size - 1_048_576);
+        if (size > from) {
+          const fd = openSync(transcript, "r");
+          const buf = Buffer.alloc(size - from);
+          readSync(fd, buf, 0, buf.length, from);
+          closeSync(fd);
+          stats.lengthStops = (stats.lengthStops ?? 0) +
+            (buf.toString("utf8").match(/"stopReason":"length"/g) ?? []).length;
+        }
+      } catch {}
+      if (code === 124) return resolveRun("timeout");
+      // A deliberate guard reason already describes why this stopped; a
+      // truncation is only the story when the session otherwise ran to its end.
+      resolveRun(stats.lengthStops > 0 ? "truncated" : "finished");
     });
   });
 }
